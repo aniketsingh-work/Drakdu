@@ -1,0 +1,150 @@
+package io.github.aniketsinghwork.drakdu
+
+import io.github.aniketsinghwork.drakdu.core.DeviceProfile
+import io.github.aniketsinghwork.drakdu.core.KeyValueStore
+import io.github.aniketsinghwork.drakdu.core.PdfEngine
+import io.github.aniketsinghwork.drakdu.core.PdfOutputFile
+import io.github.aniketsinghwork.drakdu.core.PickedFile
+import io.github.aniketsinghwork.drakdu.core.ScratchStorage
+import io.github.aniketsinghwork.drakdu.platform.PlatformBridge
+import io.github.aniketsinghwork.drakdu.platform.SaveResult
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import java.awt.FileDialog
+import java.awt.Frame
+import java.io.File
+import java.util.UUID
+import javax.swing.JFileChooser
+import javax.swing.UIManager
+
+class DesktopPlatformBridge(
+    initialFiles: List<File> = emptyList(),
+) : PlatformBridge {
+    private val scratchDir = File(System.getProperty("java.io.tmpdir"), "drakdu-scratch").apply { mkdirs() }
+    override val scratchStorage: ScratchStorage = FileScratchStorage(scratchDir)
+    override val preferences: KeyValueStore = JavaPrefsKeyValueStore()
+    override val pdfEngine: PdfEngine = DesktopPdfEngine()
+    override val deviceProfile: DeviceProfile = DesktopDeviceProbe.profile(scratchDir)
+    override val reducedMotion: Boolean = false
+
+    private val _incomingFiles = MutableStateFlow(
+        initialFiles.filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) }
+            .map { toPickedFile(it) },
+    )
+    override val incomingFiles: StateFlow<List<PickedFile>> = _incomingFiles.asStateFlow()
+
+    var ownerFrame: Frame? = null
+
+    init {
+        // Ensure any fallback Swing dialog adopts the native OS Look & Feel instead of 1998 Metal.
+        runCatching { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()) }
+    }
+
+    override fun currentEpochMillis(): Long = System.currentTimeMillis()
+    override fun freeStorageBytes(): Long = scratchDir.usableSpace.coerceAtLeast(0L)
+    override fun consumeIncomingFiles() {
+        _incomingFiles.value = emptyList()
+    }
+
+    fun submitDroppedFiles(files: List<File>) {
+        val pdfs = files.filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) }
+        if (pdfs.isNotEmpty()) {
+            _incomingFiles.value = pdfs.map { toPickedFile(it) }
+        }
+    }
+
+    override suspend fun pickPdfFiles(allowMultiple: Boolean): List<PickedFile> = withContext(Dispatchers.Main) {
+        val dialog = FileDialog(
+            ownerFrame,
+            if (allowMultiple) "Choose PDFs" else "Choose PDF",
+            FileDialog.LOAD,
+        ).apply {
+            isMultipleMode = allowMultiple
+            file = "*.pdf"
+            setFilenameFilter { _, name -> name.endsWith(".pdf", ignoreCase = true) }
+            isVisible = true
+        }
+        val selected = if (allowMultiple) {
+            dialog.files?.toList().orEmpty()
+        } else {
+            val f = dialog.file
+            val d = dialog.directory
+            if (f != null && d != null) listOf(File(d, f)) else emptyList()
+        }
+        dialog.dispose()
+        selected.filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) }.map { toPickedFile(it) }
+    }
+
+    override suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult = withContext(Dispatchers.Main) {
+        if (outputs.isEmpty()) return@withContext SaveResult.Cancelled
+        if (outputs.size == 1) {
+            val out = outputs.first()
+            val dialog = FileDialog(ownerFrame, "Save as new PDF", FileDialog.SAVE).apply {
+                file = out.suggestedName
+                setFilenameFilter { _, name -> name.endsWith(".pdf", ignoreCase = true) }
+                isVisible = true
+            }
+            val selectedName = dialog.file
+            val selectedDir = dialog.directory
+            dialog.dispose()
+            if (selectedName == null || selectedDir == null) {
+                return@withContext SaveResult.Cancelled
+            }
+            var dest = File(selectedDir, selectedName)
+            if (!dest.name.lowercase().endsWith(".pdf")) {
+                dest = File(dest.parentFile, "${dest.name}.pdf")
+            }
+            val uniqueDest = ensureNonOverwritingTarget(dest)
+            return@withContext withContext(Dispatchers.IO) {
+                runCatching {
+                    File(out.stagingPath).copyTo(uniqueDest, overwrite = false)
+                    SaveResult.Saved(1, uniqueDest.name)
+                }.getOrElse { ex ->
+                    SaveResult.Failed(ex.message ?: "Write error")
+                }
+            }
+        } else {
+            val chooser = JFileChooser().apply {
+                dialogTitle = "Choose folder for split PDFs"
+                fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+            }
+            if (chooser.showSaveDialog(ownerFrame) != JFileChooser.APPROVE_OPTION) {
+                return@withContext SaveResult.Cancelled
+            }
+            val dir = chooser.selectedFile ?: return@withContext SaveResult.Cancelled
+            return@withContext withContext(Dispatchers.IO) {
+                runCatching {
+                    outputs.forEach { out ->
+                        val target = ensureNonOverwritingTarget(File(dir, out.suggestedName))
+                        File(out.stagingPath).copyTo(target, overwrite = false)
+                    }
+                    SaveResult.Saved(outputs.size, dir.name.ifBlank { dir.absolutePath })
+                }.getOrElse { ex ->
+                    SaveResult.Failed(ex.message ?: "Write error")
+                }
+            }
+        }
+    }
+
+    private fun ensureNonOverwritingTarget(candidate: File): File {
+        if (!candidate.exists()) return candidate
+        val stem = candidate.nameWithoutExtension
+        val ext = candidate.extension.ifBlank { "pdf" }
+        var n = 2
+        while (true) {
+            val next = File(candidate.parentFile, "${stem}_$n.$ext")
+            if (!next.exists()) return next
+            n++
+        }
+    }
+
+    private fun toPickedFile(file: File): PickedFile = PickedFile(
+        id = UUID.randomUUID().toString(),
+        displayName = file.name,
+        sizeBytes = file.length(),
+        uriOrPath = file.absolutePath,
+    )
+}

@@ -1,0 +1,207 @@
+package io.github.aniketsinghwork.drakdu.android
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.DocumentsContract
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import io.github.aniketsinghwork.drakdu.AndroidDeviceProbe
+import io.github.aniketsinghwork.drakdu.AndroidPdfEngine
+import io.github.aniketsinghwork.drakdu.AndroidScratchStorage
+import io.github.aniketsinghwork.drakdu.DrakduApp
+import io.github.aniketsinghwork.drakdu.SharedPrefsKeyValueStore
+import io.github.aniketsinghwork.drakdu.core.DeviceProfile
+import io.github.aniketsinghwork.drakdu.core.KeyValueStore
+import io.github.aniketsinghwork.drakdu.core.PdfEngine
+import io.github.aniketsinghwork.drakdu.core.PdfOutputFile
+import io.github.aniketsinghwork.drakdu.core.PickedFile
+import io.github.aniketsinghwork.drakdu.core.ScratchStorage
+import io.github.aniketsinghwork.drakdu.platform.PlatformBridge
+import io.github.aniketsinghwork.drakdu.platform.SaveResult
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.coroutines.resume
+
+class MainActivity : ComponentActivity() {
+
+    private var pendingPick: CancellableContinuation<List<PickedFile>>? = null
+    private var pendingSaveSingle: Pair<PdfOutputFile, CancellableContinuation<SaveResult>>? = null
+    private var pendingSaveTree: Pair<List<PdfOutputFile>, CancellableContinuation<SaveResult>>? = null
+
+    private val incomingFlow = MutableStateFlow<List<PickedFile>>(emptyList())
+
+    private val pickSingleLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val cont = pendingPick.also { pendingPick = null } ?: return@registerForActivityResult
+        if (uri == null) {
+            cont.resume(emptyList())
+        } else {
+            cont.resume(listOf(AndroidDeviceProbe.resolvePickedFile(this, uri)))
+        }
+    }
+
+    private val pickMultipleLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        val cont = pendingPick.also { pendingPick = null } ?: return@registerForActivityResult
+        cont.resume(uris.map { AndroidDeviceProbe.resolvePickedFile(this, it) })
+    }
+
+    private val createDocumentLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf"),
+    ) { uri ->
+        val pending = pendingSaveSingle.also { pendingSaveSingle = null } ?: return@registerForActivityResult
+        val (output, cont) = pending
+        if (uri == null) {
+            cont.resume(SaveResult.Cancelled)
+            return@registerForActivityResult
+        }
+        val ok = runCatching {
+            contentResolver.openOutputStream(uri)?.use { out ->
+                File(output.stagingPath).inputStream().use { input ->
+                    input.copyTo(out, bufferSize = 32 * 1024)
+                }
+            } ?: error("Output stream unavailable")
+        }
+        if (ok.isSuccess) {
+            cont.resume(SaveResult.Saved(1, output.suggestedName))
+        } else {
+            cont.resume(SaveResult.Failed(ok.exceptionOrNull()?.message ?: "Write error"))
+        }
+    }
+
+    private val openTreeLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { treeUri ->
+        val pending = pendingSaveTree.also { pendingSaveTree = null } ?: return@registerForActivityResult
+        val (outputs, cont) = pending
+        if (treeUri == null) {
+            cont.resume(SaveResult.Cancelled)
+            return@registerForActivityResult
+        }
+        val result = runCatching {
+            val parentDocId = DocumentsContract.getTreeDocumentId(treeUri)
+            val parentDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentDocId)
+            outputs.forEach { output ->
+                val created = DocumentsContract.createDocument(
+                    contentResolver,
+                    parentDocUri,
+                    "application/pdf",
+                    output.suggestedName,
+                ) ?: error("Could not create ${output.suggestedName}")
+                contentResolver.openOutputStream(created)?.use { out ->
+                    File(output.stagingPath).inputStream().use { input ->
+                        input.copyTo(out, bufferSize = 32 * 1024)
+                    }
+                } ?: error("Output stream unavailable")
+            }
+        }
+        if (result.isSuccess) {
+            cont.resume(SaveResult.Saved(outputs.size, treeUri.lastPathSegment ?: "folder"))
+        } else {
+            cont.resume(SaveResult.Failed(result.exceptionOrNull()?.message ?: "Write error"))
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        handleIncomingIntent(intent)
+
+        val bridge = object : PlatformBridge {
+            private val appCtx = applicationContext
+            override val deviceProfile: DeviceProfile = AndroidDeviceProbe.profile(appCtx)
+            override val scratchStorage: ScratchStorage = AndroidScratchStorage(appCtx)
+            override val preferences: KeyValueStore = SharedPrefsKeyValueStore(appCtx)
+            override val pdfEngine: PdfEngine = AndroidPdfEngine(appCtx)
+            override val reducedMotion: Boolean
+                get() = AndroidDeviceProbe.reducedMotion(appCtx)
+            override val incomingFiles: StateFlow<List<PickedFile>> = incomingFlow.asStateFlow()
+
+            override fun currentEpochMillis(): Long = System.currentTimeMillis()
+            override fun freeStorageBytes(): Long = AndroidDeviceProbe.freeStorageBytes(appCtx)
+            override fun consumeIncomingFiles() {
+                incomingFlow.value = emptyList()
+            }
+
+            override suspend fun pickPdfFiles(allowMultiple: Boolean): List<PickedFile> =
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine { cont ->
+                        pendingPick = cont
+                        if (allowMultiple) {
+                            pickMultipleLauncher.launch(arrayOf("application/pdf"))
+                        } else {
+                            pickSingleLauncher.launch(arrayOf("application/pdf"))
+                        }
+                        cont.invokeOnCancellation { pendingPick = null }
+                    }
+                }
+
+            override suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult =
+                withContext(Dispatchers.Main) {
+                    if (outputs.isEmpty()) return@withContext SaveResult.Cancelled
+                    suspendCancellableCoroutine<SaveResult> { cont ->
+                        if (outputs.size == 1) {
+                            val single = outputs.first()
+                            pendingSaveSingle = single to cont
+                            createDocumentLauncher.launch(single.suggestedName)
+                            cont.invokeOnCancellation { pendingSaveSingle = null }
+                        } else {
+                            pendingSaveTree = outputs to cont
+                            openTreeLauncher.launch(null)
+                            cont.invokeOnCancellation { pendingSaveTree = null }
+                        }
+                    }
+                }
+        }
+
+        setContent {
+            DrakduApp(bridge)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent == null) return
+        val uris = mutableListOf<Uri>()
+        when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data?.let(uris::add)
+            Intent.ACTION_SEND -> {
+                val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM)
+                }
+                uri?.let(uris::add)
+            }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                val list = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
+                }
+                if (list != null) uris.addAll(list)
+            }
+        }
+        if (uris.isNotEmpty()) {
+            incomingFlow.value = uris.map { AndroidDeviceProbe.resolvePickedFile(this, it) }
+        }
+    }
+}

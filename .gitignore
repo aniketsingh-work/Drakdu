@@ -1,0 +1,40 @@
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android / Local config
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+captures/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# iOS / Xcode (when built on macOS)
+iosApp/Pods/
+iosApp/DerivedData/
+*.xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Drakdu runtime scratch & downloaded packs
+scratch/
+*.pack
+*.pack.part
+*.pdf.tmp
+
+# Logs
+*.log
+hs_err_pid*

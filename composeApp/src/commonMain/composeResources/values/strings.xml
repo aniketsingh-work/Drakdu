@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand & Home -->
+    <string name="app_name">Drakdu</string>
+    <string name="home_greeting">Quiet tools for everyday files — stays on this device.</string>
+    <string name="badge_offline_ready">Ready to go offline</string>
+    <string name="home_section_pdf">PDF tools</string>
+    <string name="home_section_recent">Recent filenames</string>
+    <string name="home_recent_clear">Clear</string>
+    <string name="home_drop_title">Drop PDFs here, or pick from your device</string>
+    <string name="home_drop_subtitle">One PDF opens Compress · Two or more open Combine</string>
+    <string name="home_drop_button">Open PDF</string>
+    <string name="home_privacy_footer">Zero uploads · Zero Google Play Services · Zero internet permission</string>
+    <string name="tool_action_open">Open</string>
+    <string name="cd_open_settings">Open settings</string>
+    <string name="cd_back">Go back</string>
+
+    <!-- Brick #1 Tool Cards -->
+    <string name="tool_merge_title">Combine PDFs</string>
+    <string name="tool_merge_desc">Reorder and join two or more PDFs into one clean document.</string>
+    <string name="tool_split_title">Split PDF</string>
+    <string name="tool_split_desc">Extract chosen pages, split by ranges, or separate every page.</string>
+    <string name="tool_compress_title">Make PDF smaller</string>
+    <string name="tool_compress_desc">Keep text crisp or shrink scanned copies to a target KB.</string>
+    <string name="tool_security_title">Unlock or lock PDF</string>
+    <string name="tool_security_desc">Remove a known password or add AES-256 protection locally.</string>
+
+    <!-- Common Actions & States -->
+    <string name="action_choose_pdf">Choose PDF</string>
+    <string name="action_add_pdfs">Add PDFs</string>
+    <string name="action_choose_another">Choose another</string>
+    <string name="action_save_as_new">Save as new file</string>
+    <string name="action_save_files">Save files</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="action_show_password">Show password</string>
+    <string name="action_hide_password">Hide password</string>
+    <string name="action_clear_cache">Clear scratch cache</string>
+
+    <string name="label_files_count">%1$d files</string>
+    <string name="label_pages_count">%1$d pages</string>
+    <string name="label_single_page">1 page</string>
+    <string name="label_encrypted">Password-protected</string>
+    <string name="label_preflight_note">Needs about %1$s free temporary space (you have %2$s).</string>
+    <string name="label_saves_new_note">Your original file stays untouched.</string>
+    <string name="label_result_ready">Ready to save</string>
+    <string name="label_result_saved">Saved safely to %1$s.</string>
+    <string name="label_result_size_change">%1$s → %2$s (%3$s)</string>
+    <string name="label_result_output_name">Output: %1$s</string>
+    <string name="label_result_outputs_count">%1$d new PDF files created</string>
+    <string name="label_note_target_reached">Reached your target size.</string>
+    <string name="label_note_best_effort">Saved the smallest readable copy available.</string>
+    <string name="label_note_already_optimized">This PDF is already compact — kept the lighter version.</string>
+
+    <!-- Progress Stages -->
+    <string name="stage_preparing">Preparing workspace…</string>
+    <string name="stage_reading">Reading pages…</string>
+    <string name="stage_processing">Working page by page…</string>
+    <string name="stage_optimizing">Finding the best size…</string>
+    <string name="stage_writing">Writing new PDF…</string>
+    <string name="stage_cleaning">Clearing temporary files…</string>
+    <string name="stage_page_progress">Page %1$d of %2$d</string>
+
+    <!-- Merge Screen -->
+    <string name="merge_title">Combine PDFs</string>
+    <string name="merge_subtitle">Choose PDFs in the order you want them joined.</string>
+    <string name="merge_step_files">Selected PDFs</string>
+    <string name="merge_empty_hint">Add at least two PDFs to begin.</string>
+    <string name="merge_cta">Combine into one PDF</string>
+
+    <!-- Split Screen -->
+    <string name="split_title">Split PDF</string>
+    <string name="split_subtitle">Extract specific pages or save each page separately.</string>
+    <string name="split_step_file">Source PDF</string>
+    <string name="split_step_mode">How to split</string>
+    <string name="split_mode_extract">One PDF with chosen pages</string>
+    <string name="split_mode_extract_desc">Keep only the pages you list inside a single new PDF.</string>
+    <string name="split_mode_ranges">One PDF per range</string>
+    <string name="split_mode_ranges_desc">Save each comma-separated range as its own file.</string>
+    <string name="split_mode_every">Every page separately</string>
+    <string name="split_mode_every_desc">Export each page into a numbered single-page PDF.</string>
+    <string name="split_range_label">Pages (for example: 1-3, 5, 8-10)</string>
+    <string name="split_password_label">Password (only if locked)</string>
+    <string name="split_cta">Split PDF</string>
+    <string name="dropzone_choose_one">Choose a PDF to get started</string>
+    <string name="dropzone_choose_hint">You can also drag a PDF onto this window</string>
+    <string name="label_size_before">Original</string>
+    <string name="label_size_after">New file</string>
+
+    <!-- Compress Screen -->
+    <string name="compress_title">Make PDF smaller</string>
+    <string name="compress_subtitle">Choose crisp vector text or a smaller scanned copy.</string>
+    <string name="compress_step_file">Source PDF</string>
+    <string name="compress_step_mode">Compression style</string>
+    <string name="compress_mode_sharp">Keep Text Sharp</string>
+    <string name="compress_mode_sharp_desc">Shrinks embedded photos while leaving text and fonts sharp.</string>
+    <string name="compress_mode_scanned">Smaller Scanned Copy</string>
+    <string name="compress_mode_scanned_desc">Renders each page as a compact image — great for scans or exact KB limits.</string>
+    <string name="compress_preset_gentle">Gentle</string>
+    <string name="compress_preset_balanced">Balanced</string>
+    <string name="compress_preset_stronger">Smaller</string>
+    <string name="compress_target_toggle">Set a target size (KB)</string>
+    <string name="compress_target_label">Target size in KB (e.g. 500)</string>
+    <string name="compress_cta">Compress PDF</string>
+
+    <!-- Security Screen -->
+    <string name="security_title">Unlock or lock PDF</string>
+    <string name="security_subtitle">Passwords stay in memory briefly and are wiped right after.</string>
+    <string name="security_mode_unlock">Unlock PDF</string>
+    <string name="security_mode_lock">Lock PDF</string>
+    <string name="security_step_file">Source PDF</string>
+    <string name="security_step_password">Password</string>
+    <string name="security_unlock_label">Current password</string>
+    <string name="security_lock_label">New password (AES-256)</string>
+    <string name="security_confirm_label">Confirm new password</string>
+    <string name="security_password_mismatch">Passwords do not match.</string>
+    <string name="security_cta_unlock">Unlock PDF</string>
+    <string name="security_cta_lock">Lock PDF</string>
+    <string name="security_privacy_note">Passwords are never saved, logged, or sent anywhere.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Quiet controls for appearance, privacy, and storage.</string>
+    <string name="settings_section_theme">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_section_privacy">Privacy &amp; history</string>
+    <string name="settings_history_title">Remember recent filenames</string>
+    <string name="settings_history_desc">Off by default. Stores filename and tool only — never paths, sizes, or contents.</string>
+    <string name="settings_section_device">Device &amp; storage</string>
+    <string name="settings_tier_title">Detected mode: %1$s</string>
+    <string name="settings_tier_desc">%1$s · %2$d MB RAM · %3$d cores · %4$s free</string>
+    <string name="settings_cache_title">Temporary scratch space</string>
+    <string name="settings_cache_desc">%1$s currently in use. Cleared automatically after every job and at launch.</string>
+    <string name="settings_cache_cleared">Scratch cache cleared.</string>
+    <string name="settings_section_about">About &amp; licenses</string>
+    <string name="settings_about_pledge">Zero Google Play Services, zero ML Kit, zero cloud AI, zero ads, zero telemetry, zero uploads. Licensed under Apache-2.0.</string>
+    <string name="settings_about_engines">Brick #1 runs on Apache PDFBox / PdfBox-Android (Apache-2.0) and OS-native PDFKit on iOS. No internet permission is requested.</string>
+
+    <!-- Calm Errors -->
+    <string name="error_space">Not enough free space. Need %1$s (you have %2$s) — free up about %3$s and try again.</string>
+    <string name="error_wrong_password">That password did not unlock this PDF. Please check and try again.</string>
+    <string name="error_password_required">This PDF is password-protected. Enter its password to continue.</string>
+    <string name="error_not_encrypted">This PDF is not password-protected.</string>
+    <string name="error_invalid_range">Check your page range: %1$s</string>
+    <string name="error_corrupt_pdf">Could not read this PDF. It may be damaged or use an unsupported format.</string>
+    <string name="error_cancelled">Cancelled. Temporary files were cleared.</string>
+    <string name="error_io">Could not complete the file step. Please try saving to another folder.</string>
+    <string name="error_save_failed">Could not save the output file: %1$s</string>
+    <string name="error_platform_ios">iOS PDFKit engine will be completed on macOS / Xcode CI.</string>
+    <string name="error_incoming_shared">Added %1$d shared PDF(s).</string>
+</resources>
