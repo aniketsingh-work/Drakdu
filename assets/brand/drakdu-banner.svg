@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Drakdu — Calm, offline-first file utilities">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F2830"/>
+      <stop offset="55%" stop-color="#0D1D23"/>
+      <stop offset="100%" stop-color="#0B1316"/>
+    </linearGradient>
+    <radialGradient id="halo1" cx="84%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#276A75" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#0B1316" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo2" cx="14%" cy="88%" r="40%">
+      <stop offset="0%" stop-color="#1E4B54" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0B1316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="markBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#25737F"/>
+      <stop offset="100%" stop-color="#14444D"/>
+    </linearGradient>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 700; fill: #EAF1F3; }
+      .sub { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 400; fill: #9FB6BC; }
+      .pillText { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 600; fill: #84D1B0; font-size: 16px; }
+      .chipText { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 500; fill: #CBE2E6; font-size: 15px; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="320" rx="28" fill="url(#sky)"/>
+  <rect width="1200" height="320" rx="28" fill="url(#halo1)"/>
+  <rect width="1200" height="320" rx="28" fill="url(#halo2)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="27" fill="none" stroke="#244048" stroke-width="2"/>
+
+  <!-- Brand emblem -->
+  <g transform="translate(88, 92)">
+    <rect x="0" y="0" width="116" height="116" rx="30" fill="url(#markBg)"/>
+    <rect x="24" y="31" width="50" height="60" rx="10" fill="#DCEEF2" fill-opacity="0.40"/>
+    <path d="M40 22H70L89 41V86C89 91.5 84.5 96 79 96H40C34.5 96 30 91.5 30 86V32C30 26.5 34.5 22 40 22Z" fill="#F3FAFB"/>
+    <path d="M70 22V35C70 38.3 72.7 41 76 41H89" fill="#CBE3E8"/>
+    <line x1="43" y1="59" x2="75" y2="59" stroke="#1A5A64" stroke-width="6.5" stroke-linecap="round"/>
+    <line x1="43" y1="74" x2="65" y2="74" stroke="#6BA6AE" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Wordmark + Ready badge -->
+  <text x="236" y="142" font-size="68" letter-spacing="-1.6" class="title">Drakdu</text>
+  <g transform="translate(510, 100)">
+    <rect width="206" height="38" rx="19" fill="#17362B" stroke="#7ECBA9" stroke-opacity="0.28" stroke-width="1.5"/>
+    <circle cx="22" cy="19" r="5" fill="#7ECBA9"/>
+    <text x="38" y="24.5" class="pillText">Ready to go offline</text>
+  </g>
+
+  <!-- Tagline -->
+  <text x="238" y="188" font-size="25" class="sub">Calm, zero-upload everyday file tools — built with Kotlin &amp; Compose Multiplatform.</text>
+
+  <!-- Subtle feature chips -->
+  <g transform="translate(238, 218)">
+    <rect x="0" y="0" width="136" height="34" rx="17" fill="#162930" stroke="#284650" stroke-width="1"/>
+    <text x="68" y="22" text-anchor="middle" class="chipText">Zero Google</text>
+
+    <rect x="148" y="0" width="144" height="34" rx="17" fill="#162930" stroke="#284650" stroke-width="1"/>
+    <text x="220" y="22" text-anchor="middle" class="chipText">Zero Uploads</text>
+
+    <rect x="304" y="0" width="170" height="34" rx="17" fill="#162930" stroke="#284650" stroke-width="1"/>
+    <text x="389" y="22" text-anchor="middle" class="chipText">No Internet Perm</text>
+
+    <rect x="486" y="0" width="140" height="34" rx="17" fill="#162930" stroke="#284650" stroke-width="1"/>
+    <text x="556" y="22" text-anchor="middle" class="chipText">Apache-2.0</text>
+  </g>
+</svg>

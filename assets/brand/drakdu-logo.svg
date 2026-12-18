@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Drakdu logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1F6671"/>
+      <stop offset="100%" stop-color="#134149"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="34" fill="url(#bg)"/>
+  <rect x="30" y="36" width="52" height="62" rx="11" fill="#DCEEF2" fill-opacity="0.42"/>
+  <path d="M46 26H78L98 46V92C98 97.523 93.523 102 88 102H46C40.477 102 36 97.523 36 92V36C36 30.477 40.477 26 46 26Z" fill="#F3FAFB"/>
+  <path d="M78 26V40C78 43.314 80.686 46 84 46H98" fill="#CBE3E8"/>
+  <line x1="49" y1="64" x2="83" y2="64" stroke="#1A5A64" stroke-width="7" stroke-linecap="round"/>
+  <line x1="49" y1="80" x2="72" y2="80" stroke="#6BA6AE" stroke-width="7" stroke-linecap="round"/>
+</svg>

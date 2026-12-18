@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Roadmap (Bricks #1–#7)
+    url: https://github.com/aniketsingh-work/Drakdu/blob/main/ROADMAP.md
+    about: Check what is shipped today and what is planned next.
+  - name: Privacy & Security Policy
+    url: https://github.com/aniketsingh-work/Drakdu/blob/main/SECURITY.md
+    about: Report vulnerabilities privately instead of opening a public issue.

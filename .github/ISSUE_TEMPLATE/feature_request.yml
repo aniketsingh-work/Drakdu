@@ -1,0 +1,34 @@
+name: Feature or polish idea
+description: Suggest an improvement to the active brick or a future roadmap brick.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Drakdu ships **brick by brick** — ideas that stay 100% offline, zero-upload, and permissive-licensed are especially welcome!
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Brick #1 polish (PDF tools)
+        - Calm UI / UX / Accessibility
+        - Translation / Localization
+        - Future Brick (#1.5–#7)
+        - Privacy / Offline packs spec
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would help?
+      description: Describe the everyday task and why keeping it local matters.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Offline / licensing notes (optional)
+      placeholder: "e.g. permissive engine ideas, OS-native APIs, low-RAM considerations"
+    validations:
+      required: false
