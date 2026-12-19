@@ -1,15 +1,25 @@
 package io.github.aniketsinghwork.drakdu.ui.state
 
+import io.github.aniketsinghwork.drakdu.core.ChecklistItem
 import io.github.aniketsinghwork.drakdu.core.CompressMode
 import io.github.aniketsinghwork.drakdu.core.CompressOptions
 import io.github.aniketsinghwork.drakdu.core.DeviceTier
 import io.github.aniketsinghwork.drakdu.core.DeviceTierClassifier
 import io.github.aniketsinghwork.drakdu.core.DiskPreflight
 import io.github.aniketsinghwork.drakdu.core.DrakduException
+import io.github.aniketsinghwork.drakdu.core.DrawerCategory
 import io.github.aniketsinghwork.drakdu.core.HistoryEntry
 import io.github.aniketsinghwork.drakdu.core.HistoryStore
+import io.github.aniketsinghwork.drakdu.core.InstalledPackRecord
 import io.github.aniketsinghwork.drakdu.core.JobQueue
 import io.github.aniketsinghwork.drakdu.core.JobQueueState
+import io.github.aniketsinghwork.drakdu.core.KnowledgeArticle
+import io.github.aniketsinghwork.drakdu.core.KnowledgeLibrary
+import io.github.aniketsinghwork.drakdu.core.LocalNote
+import io.github.aniketsinghwork.drakdu.core.ModuleFilter
+import io.github.aniketsinghwork.drakdu.core.NotesAndChecklistStore
+import io.github.aniketsinghwork.drakdu.core.PackImportResult
+import io.github.aniketsinghwork.drakdu.core.PackManager
 import io.github.aniketsinghwork.drakdu.core.PasswordChars
 import io.github.aniketsinghwork.drakdu.core.PdfInspectInfo
 import io.github.aniketsinghwork.drakdu.core.PdfOperationResult
@@ -30,11 +40,26 @@ import kotlinx.coroutines.launch
 
 enum class DrakduScreen {
     HOME,
+    LOCAL_AI,
+    NETWORK,
+    KNOWLEDGE_LIST,
+    WIKIPEDIA_READER,
+    NOTES,
+    CONVERTER,
     MERGE,
     SPLIT,
     COMPRESS,
     SECURITY,
     SETTINGS,
+}
+
+sealed interface PackFeedback {
+    data class Installed(val title: String, val articleCount: Int) : PackFeedback
+    data object ChecksumMismatch : PackFeedback
+    data object SizeMismatch : PackFeedback
+    data class UnsupportedSchema(val version: Int) : PackFeedback
+    data object InvalidFormat : PackFeedback
+    data object TooLarge : PackFeedback
 }
 
 enum class SecurityMode {
@@ -80,6 +105,25 @@ data class DrakduUiState(
     val savedDestination: String? = null,
     val error: UiMessage? = null,
     val notice: UiMessage? = null,
+    val openCategory: DrawerCategory? = null,
+    val showAddModules: Boolean = false,
+    val moduleFilter: ModuleFilter = ModuleFilter.ALL,
+    val drawerSearchQuery: String = "",
+    val moduleSearchQuery: String = "",
+    val wikiBookmarked: Boolean = false,
+    val wikiTextScaleStep: Int = 1,
+    val activeArticleId: String = "solar-still",
+    val knowledgeSearchQuery: String = "",
+    val bookmarkedArticleIds: Set<String> = emptySet(),
+    val installedPacks: List<InstalledPackRecord> = emptyList(),
+    val importedArticles: List<KnowledgeArticle> = emptyList(),
+    val packFeedback: PackFeedback? = null,
+    val notes: List<LocalNote> = emptyList(),
+    val checklist: List<ChecklistItem> = emptyList(),
+    val openNotesOnChecklist: Boolean = false,
+    val meshRelayEnabled: Boolean = false,
+    val wifiDropEnabled: Boolean = false,
+    val localHotspotEnabled: Boolean = false,
 ) {
     fun preflightFor(files: List<PickedFile>): PreflightResult? {
         if (files.isEmpty()) return null
@@ -92,12 +136,16 @@ class DrakduViewModel(
     private val scope: CoroutineScope,
 ) {
     private val historyStore = HistoryStore(bridge.preferences)
+    private val packManager = PackManager(bridge.preferences)
+    private val notesStore = NotesAndChecklistStore(bridge.preferences)
     val jobQueue = JobQueue(
         scratchStorage = bridge.scratchStorage,
         freeSpaceProvider = bridge::freeStorageBytes,
     )
 
     val jobState: StateFlow<JobQueueState> = jobQueue.state
+
+    private val initialBookmarks: Set<String> = loadBookmarks()
 
     private val _state = MutableStateFlow(
         DrakduUiState(
@@ -107,6 +155,15 @@ class DrakduViewModel(
             deviceTier = DeviceTierClassifier.classify(bridge.deviceProfile),
             scratchUsedBytes = bridge.scratchStorage.usedBytes(),
             freeStorageBytes = bridge.freeStorageBytes(),
+            wikiBookmarked = "solar-still" in initialBookmarks,
+            bookmarkedArticleIds = initialBookmarks,
+            installedPacks = packManager.listInstalled(),
+            importedArticles = packManager.loadImportedArticles(),
+            notes = notesStore.loadNotes(),
+            checklist = notesStore.loadChecklist(),
+            meshRelayEnabled = bridge.preferences.getBoolean(KEY_MESH_RELAY, false),
+            wifiDropEnabled = bridge.preferences.getBoolean(KEY_WIFI_DROP, false),
+            localHotspotEnabled = bridge.preferences.getBoolean(KEY_LOCAL_HOTSPOT, false),
         ),
     )
     val state: StateFlow<DrakduUiState> = _state.asStateFlow()
@@ -157,6 +214,8 @@ class DrakduViewModel(
                 screen = target,
                 error = null,
                 notice = null,
+                openCategory = null,
+                showAddModules = false,
                 scratchUsedBytes = bridge.scratchStorage.usedBytes(),
                 freeStorageBytes = bridge.freeStorageBytes(),
             )
@@ -164,6 +223,224 @@ class DrakduViewModel(
     }
 
     fun goHome() = navigate(DrakduScreen.HOME)
+
+    fun openCategoryDrawer(category: DrawerCategory) {
+        _state.update { it.copy(openCategory = category) }
+    }
+
+    fun closeCategoryDrawer() {
+        _state.update { it.copy(openCategory = null) }
+    }
+
+    fun openAddModules(filter: ModuleFilter = ModuleFilter.ALL) {
+        _state.update {
+            it.copy(
+                openCategory = null,
+                showAddModules = true,
+                moduleFilter = filter,
+                moduleSearchQuery = "",
+                freeStorageBytes = bridge.freeStorageBytes(),
+            )
+        }
+    }
+
+    fun closeAddModules() {
+        _state.update { it.copy(showAddModules = false, packFeedback = null) }
+    }
+
+    fun importLocalPack() {
+        scope.launch {
+            val picked = bridge.pickPackFile() ?: return@launch
+            val raw = bridge.readSmallTextFile(picked)
+            if (raw == null) {
+                _state.update { it.copy(packFeedback = PackFeedback.TooLarge) }
+                return@launch
+            }
+            when (val res = packManager.importPackJson(raw, bridge.currentEpochMillis())) {
+                is PackImportResult.Installed -> {
+                    _state.update {
+                        it.copy(
+                            installedPacks = packManager.listInstalled(),
+                            importedArticles = packManager.loadImportedArticles(),
+                            packFeedback = PackFeedback.Installed(res.record.title, res.record.articleCount),
+                        )
+                    }
+                }
+                is PackImportResult.ChecksumMismatch -> {
+                    _state.update { it.copy(packFeedback = PackFeedback.ChecksumMismatch) }
+                }
+                is PackImportResult.SizeMismatch -> {
+                    _state.update { it.copy(packFeedback = PackFeedback.SizeMismatch) }
+                }
+                is PackImportResult.UnsupportedSchema -> {
+                    _state.update { it.copy(packFeedback = PackFeedback.UnsupportedSchema(res.schemaVersion)) }
+                }
+                is PackImportResult.InvalidFormat,
+                is PackImportResult.UnsafeId,
+                -> {
+                    _state.update { it.copy(packFeedback = PackFeedback.InvalidFormat) }
+                }
+            }
+        }
+    }
+
+    fun uninstallPack(packId: String) {
+        if (packManager.uninstall(packId)) {
+            _state.update {
+                it.copy(
+                    installedPacks = packManager.listInstalled(),
+                    importedArticles = packManager.loadImportedArticles(),
+                )
+            }
+        }
+    }
+
+    fun openArticle(articleId: String) {
+        _state.update {
+            it.copy(
+                screen = DrakduScreen.WIKIPEDIA_READER,
+                openCategory = null,
+                showAddModules = false,
+                activeArticleId = articleId,
+                wikiBookmarked = articleId in it.bookmarkedArticleIds,
+            )
+        }
+    }
+
+    fun openKnowledgeList(initialQuery: String = "") {
+        _state.update {
+            it.copy(
+                screen = DrakduScreen.KNOWLEDGE_LIST,
+                openCategory = null,
+                showAddModules = false,
+                knowledgeSearchQuery = initialQuery,
+            )
+        }
+    }
+
+    fun setKnowledgeSearchQuery(query: String) {
+        _state.update { it.copy(knowledgeSearchQuery = query) }
+    }
+
+    fun openNotes(startOnChecklist: Boolean = false) {
+        _state.update {
+            it.copy(
+                screen = DrakduScreen.NOTES,
+                openCategory = null,
+                showAddModules = false,
+                openNotesOnChecklist = startOnChecklist,
+            )
+        }
+    }
+
+    fun saveNote(title: String, body: String) {
+        val cleanTitle = title.trim()
+        val cleanBody = body.trim()
+        if (cleanTitle.isEmpty() && cleanBody.isEmpty()) return
+        val newNote = LocalNote(
+            id = "note_${bridge.currentEpochMillis()}",
+            title = cleanTitle.ifEmpty { cleanBody.lineSequence().first().take(40) },
+            body = cleanBody,
+            updatedAtEpochMillis = bridge.currentEpochMillis(),
+        )
+        val updated = listOf(newNote) + _state.value.notes
+        notesStore.saveNotes(updated)
+        _state.update { it.copy(notes = updated) }
+    }
+
+    fun deleteNote(noteId: String) {
+        val updated = _state.value.notes.filterNot { it.id == noteId }
+        notesStore.saveNotes(updated)
+        _state.update { it.copy(notes = updated) }
+    }
+
+    fun toggleChecklistItem(itemId: String) {
+        val updated = _state.value.checklist.map {
+            if (it.id == itemId) it.copy(checked = !it.checked) else it
+        }
+        notesStore.saveChecklist(updated)
+        _state.update { it.copy(checklist = updated) }
+    }
+
+    fun addChecklistItem(label: String) {
+        val clean = label.trim()
+        if (clean.isEmpty()) return
+        val updated = _state.value.checklist + ChecklistItem(
+            id = "chk_${bridge.currentEpochMillis()}",
+            label = clean,
+            checked = false,
+        )
+        notesStore.saveChecklist(updated)
+        _state.update { it.copy(checklist = updated) }
+    }
+
+    fun deleteChecklistItem(itemId: String) {
+        val updated = _state.value.checklist.filterNot { it.id == itemId }
+        notesStore.saveChecklist(updated)
+        _state.update { it.copy(checklist = updated) }
+    }
+
+    fun resetChecklist() {
+        val defaults = NotesAndChecklistStore.defaultChecklist()
+        notesStore.saveChecklist(defaults)
+        _state.update { it.copy(checklist = defaults) }
+    }
+
+    fun setModuleFilter(filter: ModuleFilter) {
+        _state.update { it.copy(moduleFilter = filter) }
+    }
+
+    fun setDrawerSearchQuery(query: String) {
+        _state.update { it.copy(drawerSearchQuery = query) }
+    }
+
+    fun setModuleSearchQuery(query: String) {
+        _state.update { it.copy(moduleSearchQuery = query) }
+    }
+
+    fun toggleWikiBookmark() {
+        val id = _state.value.activeArticleId
+        val next = _state.value.bookmarkedArticleIds.toMutableSet()
+        val added = if (id in next) {
+            next.remove(id)
+            false
+        } else {
+            next.add(id)
+            true
+        }
+        bridge.preferences.putString(KEY_WIKI_BOOKMARKS, next.joinToString("\n"))
+        bridge.preferences.putBoolean(KEY_WIKI_BOOKMARKED, "solar-still" in next)
+        _state.update { it.copy(bookmarkedArticleIds = next, wikiBookmarked = added) }
+    }
+
+    private fun loadBookmarks(): Set<String> {
+        val raw = bridge.preferences.getString(KEY_WIKI_BOOKMARKS, "")
+        if (raw.isNotBlank()) return raw.lines().filter { it.isNotBlank() }.toSet()
+        return if (bridge.preferences.getBoolean(KEY_WIKI_BOOKMARKED, false)) {
+            setOf("solar-still")
+        } else {
+            emptySet()
+        }
+    }
+
+    fun cycleWikiTextScale() {
+        _state.update { it.copy(wikiTextScaleStep = (it.wikiTextScaleStep + 1) % 3) }
+    }
+
+    fun setMeshRelayEnabled(enabled: Boolean) {
+        bridge.preferences.putBoolean(KEY_MESH_RELAY, enabled)
+        _state.update { it.copy(meshRelayEnabled = enabled) }
+    }
+
+    fun setWifiDropEnabled(enabled: Boolean) {
+        bridge.preferences.putBoolean(KEY_WIFI_DROP, enabled)
+        _state.update { it.copy(wifiDropEnabled = enabled) }
+    }
+
+    fun setLocalHotspotEnabled(enabled: Boolean) {
+        bridge.preferences.putBoolean(KEY_LOCAL_HOTSPOT, enabled)
+        _state.update { it.copy(localHotspotEnabled = enabled) }
+    }
 
     fun setThemeMode(mode: ThemeMode) {
         bridge.preferences.putString(KEY_THEME_MODE, mode.name)
@@ -509,5 +786,10 @@ class DrakduViewModel(
         const val TOOL_UNLOCK = "unlock"
         const val TOOL_LOCK = "lock"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_WIKI_BOOKMARKED = "wiki_solar_bookmarked"
+        private const val KEY_WIKI_BOOKMARKS = "wiki_bookmarks_v1"
+        private const val KEY_MESH_RELAY = "net_mesh_relay"
+        private const val KEY_WIFI_DROP = "net_wifi_drop"
+        private const val KEY_LOCAL_HOTSPOT = "net_local_hotspot"
     }
 }

@@ -78,6 +78,32 @@ class DesktopPlatformBridge(
         selected.filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) }.map { toPickedFile(it) }
     }
 
+    override suspend fun pickPackFile(): PickedFile? = withContext(Dispatchers.Main) {
+        val dialog = FileDialog(ownerFrame, "Import Drakdu .pack file", FileDialog.LOAD).apply {
+            isMultipleMode = false
+            file = "*.pack;*.json"
+            setFilenameFilter { _, name ->
+                name.endsWith(".pack", ignoreCase = true) || name.endsWith(".json", ignoreCase = true)
+            }
+            isVisible = true
+        }
+        val f = dialog.file
+        val d = dialog.directory
+        dialog.dispose()
+        if (f != null && d != null) {
+            val file = File(d, f)
+            if (file.isFile) toPickedFile(file) else null
+        } else {
+            null
+        }
+    }
+
+    override suspend fun readSmallTextFile(file: PickedFile, maxBytes: Int): String? = withContext(Dispatchers.IO) {
+        val target = File(file.uriOrPath)
+        if (!target.isFile || target.length() > maxBytes.toLong()) return@withContext null
+        runCatching { target.readText(Charsets.UTF_8) }.getOrNull()
+    }
+
     override suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult = withContext(Dispatchers.Main) {
         if (outputs.isEmpty()) return@withContext SaveResult.Cancelled
         if (outputs.size == 1) {

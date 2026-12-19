@@ -35,10 +35,18 @@ import kotlin.coroutines.resume
 class MainActivity : ComponentActivity() {
 
     private var pendingPick: CancellableContinuation<List<PickedFile>>? = null
+    private var pendingPackPick: CancellableContinuation<PickedFile?>? = null
     private var pendingSaveSingle: Pair<PdfOutputFile, CancellableContinuation<SaveResult>>? = null
     private var pendingSaveTree: Pair<List<PdfOutputFile>, CancellableContinuation<SaveResult>>? = null
 
     private val incomingFlow = MutableStateFlow<List<PickedFile>>(emptyList())
+
+    private val pickPackLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val cont = pendingPackPick.also { pendingPackPick = null } ?: return@registerForActivityResult
+        cont.resume(uri?.let { AndroidDeviceProbe.resolvePickedFile(this, it) })
+    }
 
     private val pickSingleLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -146,6 +154,36 @@ class MainActivity : ComponentActivity() {
                         }
                         cont.invokeOnCancellation { pendingPick = null }
                     }
+                }
+
+            override suspend fun pickPackFile(): PickedFile? =
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine { cont ->
+                        pendingPackPick = cont
+                        pickPackLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*"))
+                        cont.invokeOnCancellation { pendingPackPick = null }
+                    }
+                }
+
+            override suspend fun readSmallTextFile(file: PickedFile, maxBytes: Int): String? =
+                withContext(Dispatchers.IO) {
+                    if (file.sizeBytes > maxBytes.toLong()) return@withContext null
+                    runCatching {
+                        val uri = Uri.parse(file.uriOrPath)
+                        contentResolver.openInputStream(uri)?.use { stream ->
+                            val buf = java.io.ByteArrayOutputStream()
+                            val chunk = ByteArray(8192)
+                            var total = 0
+                            while (true) {
+                                val read = stream.read(chunk)
+                                if (read <= 0) break
+                                total += read
+                                if (total > maxBytes) return@use null
+                                buf.write(chunk, 0, read)
+                            }
+                            buf.toString(Charsets.UTF_8.name())
+                        }
+                    }.getOrNull()
                 }
 
             override suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult =

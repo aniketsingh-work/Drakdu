@@ -1,0 +1,266 @@
+package io.github.aniketsinghwork.drakdu.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.aniketsinghwork.drakdu.core.UnitCategory
+import io.github.aniketsinghwork.drakdu.core.UnitConverter
+import io.github.aniketsinghwork.drakdu.core.UnitDef
+import io.github.aniketsinghwork.drakdu.resources.Res
+import io.github.aniketsinghwork.drakdu.resources.cd_back
+import io.github.aniketsinghwork.drakdu.resources.converter_cat_length
+import io.github.aniketsinghwork.drakdu.resources.converter_cat_speed
+import io.github.aniketsinghwork.drakdu.resources.converter_cat_temp
+import io.github.aniketsinghwork.drakdu.resources.converter_cat_volume
+import io.github.aniketsinghwork.drakdu.resources.converter_cat_weight
+import io.github.aniketsinghwork.drakdu.resources.converter_swap
+import io.github.aniketsinghwork.drakdu.resources.converter_title
+import io.github.aniketsinghwork.drakdu.resources.converter_value_label
+import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
+import io.github.aniketsinghwork.drakdu.ui.components.CalmTextField
+import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
+import io.github.aniketsinghwork.drakdu.ui.theme.DrakduTheme
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Instant zero-dependency offline Unit Converter for survival & everyday use.
+ */
+@Composable
+fun ConverterScreen(
+    onBack: () -> Unit,
+) {
+    val colors = DrakduTheme.colors
+    var category by remember { mutableStateOf(UnitCategory.LENGTH) }
+    val units = UnitConverter.units(category)
+    var fromId by remember(category) { mutableStateOf(units.first().id) }
+    var toId by remember(category) { mutableStateOf(units.getOrElse(1) { units.first() }.id) }
+    var inputText by remember { mutableStateOf("1") }
+
+    val numeric = inputText.toDoubleOrNull() ?: 0.0
+    val outputValue = UnitConverter.convert(numeric, category, fromId, toId)
+    val toUnitLabel = units.firstOrNull { it.id == toId }?.label.orEmpty()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.canvas),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+            ) {
+                Spacer(modifier = Modifier.height(14.dp))
+
+                IosCircleIconButton(
+                    icon = CalmIcons.Back,
+                    contentDescription = stringResource(Res.string.cd_back),
+                    onClick = onBack,
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = stringResource(Res.string.converter_title),
+                    style = DrakduTheme.typography.displayTitle.copy(
+                        fontSize = 32.sp,
+                        letterSpacing = (-0.8).sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = colors.textPrimary,
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Category filter strip
+                val categories = listOf(
+                    UnitCategory.LENGTH to stringResource(Res.string.converter_cat_length),
+                    UnitCategory.WEIGHT to stringResource(Res.string.converter_cat_weight),
+                    UnitCategory.TEMPERATURE to stringResource(Res.string.converter_cat_temp),
+                    UnitCategory.VOLUME to stringResource(Res.string.converter_cat_volume),
+                    UnitCategory.SPEED to stringResource(Res.string.converter_cat_speed),
+                )
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = colors.surfaceSubtle,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(3.dp),
+                    ) {
+                        categories.forEach { (cat, label) ->
+                            val selected = cat == category
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(if (selected) colors.surfaceCard else Color.Transparent)
+                                    .clickable { category = cat }
+                                    .pointerHoverIcon(PointerIcon.Hand)
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = DrakduTheme.typography.caption.copy(
+                                        fontSize = 12.sp,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                    ),
+                                    color = if (selected) colors.textPrimary else colors.textSecondary,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                // Big calm result readout
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = colors.surfaceCard,
+                    border = BorderStroke(0.5.dp, colors.hairline),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(20.dp)) {
+                        Text(
+                            text = "${UnitConverter.formatValue(outputValue)} $toUnitLabel",
+                            style = DrakduTheme.typography.displayTitle.copy(
+                                fontSize = 36.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-1.0).sp,
+                            ),
+                            color = colors.primary,
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CalmTextField(
+                                value = inputText,
+                                onValueChange = { raw ->
+                                    inputText = raw.filter { ch -> ch.isDigit() || ch == '.' || ch == '-' }.take(12)
+                                },
+                                label = stringResource(Res.string.converter_value_label),
+                                keyboardType = KeyboardType.Decimal,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Surface(
+                                onClick = {
+                                    val prevFrom = fromId
+                                    fromId = toId
+                                    toId = prevFrom
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                color = colors.surfaceSubtle,
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .pointerHoverIcon(PointerIcon.Hand),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = CalmIcons.SwapArrows,
+                                        contentDescription = stringResource(Res.string.converter_swap),
+                                        tint = colors.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                        UnitChipRow(units = units, selectedId = fromId, onSelect = { fromId = it })
+                        Spacer(modifier = Modifier.height(10.dp))
+                        UnitChipRow(units = units, selectedId = toId, onSelect = { toId = it })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnitChipRow(
+    units: List<UnitDef>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+) {
+    val colors = DrakduTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        units.forEach { unit ->
+            val selected = unit.id == selectedId
+            Surface(
+                onClick = { onSelect(unit.id) },
+                shape = RoundedCornerShape(999.dp),
+                color = if (selected) colors.primaryContainer else colors.surfaceSubtle,
+                border = BorderStroke(0.5.dp, if (selected) colors.primary.copy(alpha = 0.35f) else colors.hairline),
+                modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
+            ) {
+                Text(
+                    text = unit.label,
+                    style = DrakduTheme.typography.caption.copy(
+                        fontSize = 13.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    ),
+                    color = if (selected) colors.primary else colors.textSecondary,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
+        }
+    }
+}

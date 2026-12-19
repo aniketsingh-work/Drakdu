@@ -25,6 +25,8 @@ interface PlatformBridge {
     fun consumeIncomingFiles()
 
     suspend fun pickPdfFiles(allowMultiple: Boolean): List<PickedFile>
+    suspend fun pickPackFile(): PickedFile? = null
+    suspend fun readSmallTextFile(file: PickedFile, maxBytes: Int = 8 * 1024 * 1024): String? = null
     suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult
 }
 

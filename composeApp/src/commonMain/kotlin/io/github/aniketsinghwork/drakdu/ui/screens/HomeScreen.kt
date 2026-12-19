@@ -1,249 +1,359 @@
 package io.github.aniketsinghwork.drakdu.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.aniketsinghwork.drakdu.core.DrawerCategory
+import io.github.aniketsinghwork.drakdu.core.ModuleFilter
 import io.github.aniketsinghwork.drakdu.resources.Res
 import io.github.aniketsinghwork.drakdu.resources.app_name
-import io.github.aniketsinghwork.drakdu.resources.cd_open_settings
-import io.github.aniketsinghwork.drakdu.resources.home_drop_button
-import io.github.aniketsinghwork.drakdu.resources.home_drop_subtitle
-import io.github.aniketsinghwork.drakdu.resources.home_drop_title
-import io.github.aniketsinghwork.drakdu.resources.home_greeting
-import io.github.aniketsinghwork.drakdu.resources.home_privacy_footer
-import io.github.aniketsinghwork.drakdu.resources.home_recent_clear
+import io.github.aniketsinghwork.drakdu.resources.cat_files
+import io.github.aniketsinghwork.drakdu.resources.cat_knowledge
+import io.github.aniketsinghwork.drakdu.resources.cat_local_ai
+import io.github.aniketsinghwork.drakdu.resources.cat_network
+import io.github.aniketsinghwork.drakdu.resources.cat_survival
+import io.github.aniketsinghwork.drakdu.resources.cat_utilities
+import io.github.aniketsinghwork.drakdu.resources.cd_add_modules
 import io.github.aniketsinghwork.drakdu.resources.home_section_recent
-import io.github.aniketsinghwork.drakdu.resources.tool_compress_desc
-import io.github.aniketsinghwork.drakdu.resources.tool_compress_title
-import io.github.aniketsinghwork.drakdu.resources.tool_merge_desc
-import io.github.aniketsinghwork.drakdu.resources.tool_merge_title
-import io.github.aniketsinghwork.drakdu.resources.tool_security_desc
-import io.github.aniketsinghwork.drakdu.resources.tool_security_title
-import io.github.aniketsinghwork.drakdu.resources.tool_split_desc
-import io.github.aniketsinghwork.drakdu.resources.tool_split_title
-import io.github.aniketsinghwork.drakdu.ui.components.CalmDropzoneCard
+import io.github.aniketsinghwork.drakdu.resources.search_placeholder
 import io.github.aniketsinghwork.drakdu.ui.components.CalmFileRow
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
 import io.github.aniketsinghwork.drakdu.ui.components.CalmSectionCard
-import io.github.aniketsinghwork.drakdu.ui.components.CalmToolCard
-import io.github.aniketsinghwork.drakdu.ui.components.DrakduBrandMark
-import io.github.aniketsinghwork.drakdu.ui.components.OfflineReadyBadge
-import io.github.aniketsinghwork.drakdu.ui.components.SanctuaryScaffold
+import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
+import io.github.aniketsinghwork.drakdu.ui.components.IosFloatingDock
+import io.github.aniketsinghwork.drakdu.ui.components.IosSearchPill
 import io.github.aniketsinghwork.drakdu.ui.state.DrakduScreen
 import io.github.aniketsinghwork.drakdu.ui.state.DrakduUiState
+import io.github.aniketsinghwork.drakdu.ui.theme.CalmMotion
 import io.github.aniketsinghwork.drakdu.ui.theme.DrakduTheme
+import io.github.aniketsinghwork.drakdu.ui.theme.ToolAccent
 import org.jetbrains.compose.resources.stringResource
 
+private data class DrawerFolderSpec(
+    val category: DrawerCategory,
+    val label: String,
+    val accent: ToolAccent,
+    val icons: List<ImageVector>,
+)
+
 /**
- * Adaptive Calm Sanctuary Home:
- * - Wide windows (>= 640dp): balanced 2x2 Bento Grid + compact drag-drop / open bar.
- * - Narrow phones (< 640dp): clean single-column stack.
- * Shipped bricks only — zero "Coming soon" clutter.
+ * Sleek iOS App Library / App Drawer home screen.
+ * Zero clutter, zero status pills, zero pulsing dots.
+ * Tapping any folder opens the frosted category drawer; tapping "+" opens Add Modules.
  */
 @Composable
 fun HomeScreen(
     state: DrakduUiState,
     onOpenScreen: (DrakduScreen) -> Unit,
+    onOpenCategory: (DrawerCategory) -> Unit,
+    onOpenAddModules: (ModuleFilter) -> Unit,
+    onSearchChange: (String) -> Unit,
     onQuickOpen: () -> Unit,
-    onClearHistory: () -> Unit,
 ) {
     val colors = DrakduTheme.colors
-    val spacing = DrakduTheme.spacing
+    val allFolders = listOf(
+        DrawerFolderSpec(
+            category = DrawerCategory.KNOWLEDGE,
+            label = stringResource(Res.string.cat_knowledge),
+            accent = colors.catKnowledge,
+            icons = listOf(CalmIcons.BookOpen, CalmIcons.Globe, CalmIcons.MedicalCross, CalmIcons.Bookmark),
+        ),
+        DrawerFolderSpec(
+            category = DrawerCategory.LOCAL_AI,
+            label = stringResource(Res.string.cat_local_ai),
+            accent = colors.catAi,
+            icons = listOf(CalmIcons.Sparkle, CalmIcons.MicWave, CalmIcons.Translate, CalmIcons.ScanText),
+        ),
+        DrawerFolderSpec(
+            category = DrawerCategory.FILES,
+            label = stringResource(Res.string.cat_files),
+            accent = colors.catFiles,
+            icons = listOf(CalmIcons.Merge, CalmIcons.Split, CalmIcons.Compress, CalmIcons.Lock),
+        ),
+        DrawerFolderSpec(
+            category = DrawerCategory.NETWORK,
+            label = stringResource(Res.string.cat_network),
+            accent = colors.catNetwork,
+            icons = listOf(CalmIcons.MeshNodes, CalmIcons.Broadcast, CalmIcons.SwapArrows, CalmIcons.Radio),
+        ),
+        DrawerFolderSpec(
+            category = DrawerCategory.UTILITIES,
+            label = stringResource(Res.string.cat_utilities),
+            accent = colors.catUtilities,
+            icons = listOf(CalmIcons.Compass, CalmIcons.Ruler, CalmIcons.Calculator, CalmIcons.Notebook),
+        ),
+        DrawerFolderSpec(
+            category = DrawerCategory.SURVIVAL,
+            label = stringResource(Res.string.cat_survival),
+            accent = colors.catSurvival,
+            icons = listOf(CalmIcons.Flame, CalmIcons.FirstAid, CalmIcons.Checklist, CalmIcons.Flashlight),
+        ),
+    )
 
-    SanctuaryScaffold(
-        title = stringResource(Res.string.app_name),
-        subtitle = stringResource(Res.string.home_greeting),
-        isHero = true,
-        heroBrandMark = { DrakduBrandMark(size = 48.dp) },
-        heroBadge = { OfflineReadyBadge() },
-        actions = {
-            Surface(
-                shape = CircleShape,
-                color = colors.surfaceCard.copy(alpha = 0.85f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineSoft),
-                shadowElevation = 2.dp,
-                modifier = Modifier.size(spacing.minTouchTarget),
-            ) {
-                IconButton(
-                    onClick = { onOpenScreen(DrakduScreen.SETTINGS) },
-                    modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
-                ) {
-                    Icon(
-                        imageVector = CalmIcons.Settings,
-                        contentDescription = stringResource(Res.string.cd_open_settings),
-                        tint = colors.textPrimary,
-                        modifier = Modifier.size(21.dp),
-                    )
-                }
-            }
-        },
+    val query = state.drawerSearchQuery.trim()
+    val filteredFolders = if (query.isEmpty()) {
+        allFolders
+    } else {
+        allFolders.filter { it.label.contains(query, ignoreCase = true) }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.canvas),
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val useTwoColumns = maxWidth >= 640.dp
-            if (useTwoColumns) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        CalmToolCard(
-                            icon = CalmIcons.Merge,
-                            accent = colors.toolMerge,
-                            title = stringResource(Res.string.tool_merge_title),
-                            description = stringResource(Res.string.tool_merge_desc),
-                            onClick = { onOpenScreen(DrakduScreen.MERGE) },
-                            modifier = Modifier.weight(1f),
-                        )
-                        CalmToolCard(
-                            icon = CalmIcons.Split,
-                            accent = colors.toolSplit,
-                            title = stringResource(Res.string.tool_split_title),
-                            description = stringResource(Res.string.tool_split_desc),
-                            onClick = { onOpenScreen(DrakduScreen.SPLIT) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        CalmToolCard(
-                            icon = CalmIcons.Compress,
-                            accent = colors.toolCompress,
-                            title = stringResource(Res.string.tool_compress_title),
-                            description = stringResource(Res.string.tool_compress_desc),
-                            onClick = { onOpenScreen(DrakduScreen.COMPRESS) },
-                            modifier = Modifier.weight(1f),
-                        )
-                        CalmToolCard(
-                            icon = CalmIcons.Lock,
-                            accent = colors.toolSecurity,
-                            title = stringResource(Res.string.tool_security_title),
-                            description = stringResource(Res.string.tool_security_desc),
-                            onClick = { onOpenScreen(DrakduScreen.SECURITY) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    CalmToolCard(
-                        icon = CalmIcons.Merge,
-                        accent = colors.toolMerge,
-                        title = stringResource(Res.string.tool_merge_title),
-                        description = stringResource(Res.string.tool_merge_desc),
-                        onClick = { onOpenScreen(DrakduScreen.MERGE) },
-                    )
-                    CalmToolCard(
-                        icon = CalmIcons.Split,
-                        accent = colors.toolSplit,
-                        title = stringResource(Res.string.tool_split_title),
-                        description = stringResource(Res.string.tool_split_desc),
-                        onClick = { onOpenScreen(DrakduScreen.SPLIT) },
-                    )
-                    CalmToolCard(
-                        icon = CalmIcons.Compress,
-                        accent = colors.toolCompress,
-                        title = stringResource(Res.string.tool_compress_title),
-                        description = stringResource(Res.string.tool_compress_desc),
-                        onClick = { onOpenScreen(DrakduScreen.COMPRESS) },
-                    )
-                    CalmToolCard(
-                        icon = CalmIcons.Lock,
-                        accent = colors.toolSecurity,
-                        title = stringResource(Res.string.tool_security_title),
-                        description = stringResource(Res.string.tool_security_desc),
-                        onClick = { onOpenScreen(DrakduScreen.SECURITY) },
-                    )
-                }
-            }
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+        ) {
+            val isWide = maxWidth >= 680.dp
+            val contentMaxWidth = if (isWide) 680.dp else maxWidth
+            val columns = if (isWide) 3 else 2
 
-            Spacer(modifier = Modifier.height(0.dp))
-        }
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        CalmDropzoneCard(
-            title = stringResource(Res.string.home_drop_title),
-            subtitle = stringResource(Res.string.home_drop_subtitle),
-            buttonText = stringResource(Res.string.home_drop_button),
-            compact = true,
-            onClick = onQuickOpen,
-        )
-
-        if (state.historyEnabled && state.recentFiles.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(22.dp))
-            CalmSectionCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 104.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = contentMaxWidth)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
                 ) {
-                    Text(
-                        text = stringResource(Res.string.home_section_recent),
-                        style = DrakduTheme.typography.sectionTitle,
-                        color = colors.textPrimary,
-                    )
-                    TextButton(
-                        onClick = onClearHistory,
-                        modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
+                    Spacer(modifier = Modifier.height(if (isWide) 28.dp else 18.dp))
+
+                    // Minimal iOS Header: Bold title left, crisp "+" button right.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = stringResource(Res.string.home_recent_clear),
-                            style = DrakduTheme.typography.label,
-                            color = colors.primary,
+                            text = stringResource(Res.string.app_name),
+                            style = DrakduTheme.typography.displayTitle.copy(
+                                fontSize = 34.sp,
+                                letterSpacing = (-0.9).sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                            color = colors.textPrimary,
+                        )
+                        IosCircleIconButton(
+                            icon = CalmIcons.Plus,
+                            contentDescription = stringResource(Res.string.cd_add_modules),
+                            onClick = { onOpenAddModules(ModuleFilter.ALL) },
                         )
                     }
-                }
-                Spacer(modifier = Modifier.height(spacing.sm))
-                Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                    state.recentFiles.take(5).forEach { entry ->
-                        CalmFileRow(
-                            fileName = entry.fileName,
-                            metadata = entry.toolId,
-                        )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    IosSearchPill(
+                        value = state.drawerSearchQuery,
+                        onValueChange = onSearchChange,
+                        placeholder = stringResource(Res.string.search_placeholder),
+                    )
+
+                    Spacer(modifier = Modifier.height(22.dp))
+
+                    // Categorized App Library folder grid
+                    val rows = filteredFolders.chunked(columns)
+                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        rows.forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                rowItems.forEach { folder ->
+                                    AppLibraryFolderCard(
+                                        spec = folder,
+                                        onClick = {
+                                            when (folder.category) {
+                                                DrawerCategory.NETWORK -> onOpenScreen(DrakduScreen.NETWORK)
+                                                else -> onOpenCategory(folder.category)
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                repeat(columns - rowItems.size) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
                     }
+
+                    // Show recent filenames ONLY when the user explicitly opted in inside Settings
+                    if (state.historyEnabled && state.recentFiles.isNotEmpty() && query.isEmpty()) {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        CalmSectionCard(title = stringResource(Res.string.home_section_recent)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                state.recentFiles.take(3).forEach { entry ->
+                                    CalmFileRow(
+                                        fileName = entry.fileName,
+                                        metadata = entry.toolId,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        // Translucent floating iOS 3-tab dock
+        IosFloatingDock(
+            activeScreen = DrakduScreen.HOME,
+            onSelect = onOpenScreen,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
+}
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+@Composable
+private fun AppLibraryFolderCard(
+    spec: DrawerFolderSpec,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = DrakduTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    val duration = if (DrakduTheme.reducedMotion) 0 else CalmMotion.HOVER_MS
+
+    val elevation by animateDpAsState(
+        targetValue = if (isHovered) 10.dp else 4.dp,
+        animationSpec = tween(duration),
+        label = "folder-elev",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isHovered) colors.outlineHover else colors.hairline,
+        animationSpec = tween(duration),
+        label = "folder-border",
+    )
+    val cardShape = RoundedCornerShape(26.dp)
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Surface(
+            onClick = onClick,
+            interactionSource = interactionSource,
+            shape = cardShape,
+            color = colors.surfaceCard,
+            border = BorderStroke(0.5.dp, borderColor),
+            tonalElevation = 0.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .hoverable(interactionSource)
+                .pointerHoverIcon(PointerIcon.Hand)
+                .shadow(
+                    elevation = elevation,
+                    shape = cardShape,
+                    ambientColor = colors.shadowAmbient,
+                    spotColor = colors.shadowSpot,
+                ),
         ) {
-            Icon(
-                imageVector = CalmIcons.ShieldCheck,
-                contentDescription = null,
-                tint = colors.textSecondary,
-                modifier = Modifier.size(15.dp),
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = stringResource(Res.string.home_privacy_footer),
-                style = DrakduTheme.typography.caption,
-                color = colors.textSecondary,
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    MiniAppTile(icon = spec.icons[0], accent = spec.accent, modifier = Modifier.weight(1f))
+                    MiniAppTile(icon = spec.icons[1], accent = spec.accent, modifier = Modifier.weight(1f))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    MiniAppTile(icon = spec.icons[2], accent = spec.accent, modifier = Modifier.weight(1f))
+                    MiniAppTile(icon = spec.icons[3], accent = spec.accent, modifier = Modifier.weight(1f))
+                }
+            }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = spec.label,
+            style = DrakduTheme.typography.caption.copy(
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = colors.textPrimary,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun MiniAppTile(
+    icon: ImageVector,
+    accent: ToolAccent,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(accent.container, RoundedCornerShape(14.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accent.content,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }

@@ -154,4 +154,163 @@
     <string name="error_save_failed">Could not save the output file: %1$s</string>
     <string name="error_platform_ios">iOS PDFKit engine will be completed on macOS / Xcode CI.</string>
     <string name="error_incoming_shared">Added %1$d shared PDF(s).</string>
+
+    <!-- iOS App Drawer & Super-App Navigation -->
+    <string name="nav_library">Library</string>
+    <string name="nav_ai">AI</string>
+    <string name="nav_network">Network</string>
+    <string name="search_placeholder">Search</string>
+    <string name="cd_add_modules">Add modules</string>
+    <string name="cd_close">Close</string>
+
+    <string name="cat_knowledge">Knowledge</string>
+    <string name="cat_local_ai">Local AI</string>
+    <string name="cat_files">Files</string>
+    <string name="cat_network">Network</string>
+    <string name="cat_utilities">Utilities</string>
+    <string name="cat_survival">Survival</string>
+
+    <!-- Drawer Items -->
+    <string name="item_wikipedia">Wikipedia</string>
+    <string name="item_wiktionary">Wiktionary</string>
+    <string name="item_wikivoyage">Wikivoyage</string>
+    <string name="item_medical_guide">Medical Guide</string>
+    <string name="item_offline_maps">Offline Maps</string>
+    <string name="item_field_botany">Field Botany</string>
+    <string name="item_electronics">Electronics</string>
+    <string name="item_star_chart">Star Chart</string>
+    <string name="item_add">Add</string>
+
+    <string name="item_merge_short">Combine</string>
+    <string name="item_split_short">Split</string>
+    <string name="item_compress_short">Compress</string>
+    <string name="item_security_short">Lock PDF</string>
+    <string name="item_open_pdf_short">Open PDF</string>
+    <string name="item_ocr_short">Scan OCR</string>
+
+    <string name="item_assistant_short">Assistant</string>
+    <string name="item_transcribe_short">Transcribe</string>
+    <string name="item_translate_short">Translate</string>
+    <string name="item_mesh_chat_short">Mesh Chat</string>
+    <string name="item_file_drop_short">File Drop</string>
+    <string name="item_radio_short">Radio</string>
+    <string name="item_local_host_short">Local Web</string>
+    <string name="item_settings_short">Settings</string>
+    <string name="item_solar_still_short">Water Still</string>
+    <string name="item_first_aid_short">First Aid</string>
+    <string name="item_checklist_short">Checklist</string>
+    <string name="item_scratch_note_short">Notes</string>
+
+    <!-- Add Modules Sheet -->
+    <string name="modules_title">Add Modules</string>
+    <string name="modules_search">Search modules</string>
+    <string name="modules_filter_all">All</string>
+    <string name="modules_filter_knowledge">Knowledge</string>
+    <string name="modules_filter_ai">AI</string>
+    <string name="modules_filter_tools">Tools</string>
+    <string name="modules_filter_network">Network</string>
+    <string name="modules_action_get">Get</string>
+    <string name="modules_action_installed">Installed</string>
+    <string name="modules_import_pack">Import .pack File</string>
+    <string name="modules_free_space">%1$s free</string>
+    <string name="modules_brick3_note">Signed .pack downloads and manual import arrive in Brick #3. No internet permission is included in Brick #1.</string>
+
+    <string name="mod_wiki_title">English Wikipedia</string>
+    <string name="mod_wiki_meta">Encyclopedia · %1$s</string>
+    <string name="mod_maps_title">Offline World Maps</string>
+    <string name="mod_maps_meta">Vector topo · %1$s</string>
+    <string name="mod_medical_title">Medical Handbook</string>
+    <string name="mod_medical_meta">First aid &amp; care · %1$s</string>
+    <string name="mod_ai_title">Local Assistant 4B</string>
+    <string name="mod_ai_meta">On-device chat · %1$s</string>
+    <string name="mod_whisper_title">Whisper Voice</string>
+    <string name="mod_whisper_meta">Speech to text · %1$s</string>
+    <string name="mod_mesh_title">Mesh Relay Pack</string>
+    <string name="mod_mesh_meta">Offline routing · %1$s</string>
+    <string name="mod_ocr_title">OCR Languages</string>
+    <string name="mod_ocr_meta">Scan &amp; read text · %1$s</string>
+
+    <!-- Local AI Screen -->
+    <string name="ai_model_pill">Qwen 4B</string>
+    <string name="ai_composer_placeholder">Ask anything</string>
+    <string name="ai_empty_title">Local AI not installed</string>
+    <string name="ai_empty_desc">Add an on-device model pack to chat, summarize PDFs, and search guides offline.</string>
+    <string name="ai_empty_cta">Browse AI modules</string>
+    <string name="cd_new_chat">New chat</string>
+    <string name="cd_chat_history">Chat list</string>
+    <string name="cd_send">Send</string>
+    <string name="cd_voice">Voice input</string>
+    <string name="cd_attach">Attach file</string>
+
+    <!-- Offline Wikipedia Reader -->
+    <string name="wiki_kicker">WIKIPEDIA</string>
+    <string name="wiki_solar_title">Solar still</string>
+    <string name="wiki_solar_intro">A solar still distills water using sunlight alone. Evaporated vapor condenses against a cooler transparent cover and collects in a separate basin, leaving salts and most sediment behind.</string>
+    <string name="wiki_solar_caption">Pit solar still cross-section.</string>
+    <string name="wiki_solar_heading_build">Construction</string>
+    <string name="wiki_solar_build">Dig a shallow bowl in sunlit soil, place a clean container at the center, and stretch clear plastic tightly over the opening. Weigh the edges with soil and rest a small stone over the center so droplets slide inward.</string>
+    <string name="wiki_solar_heading_yield">Yield &amp; care</string>
+    <string name="wiki_solar_yield">A single pit still produces modest drinking water in warm sun and benefits from damp foliage beneath the plastic. Keep the cover taut and avoid disturbing the rim once condensation begins.</string>
+    <string name="wiki_contents_title">Contents</string>
+    <string name="wiki_aa">Aa</string>
+    <string name="cd_bookmark">Bookmark article</string>
+    <string name="cd_contents">Table of contents</string>
+    <string name="cd_text_size">Adjust text size</string>
+    <string name="cd_share">Export article</string>
+
+    <!-- Mesh & Local Network Screen -->
+    <string name="network_title">Network</string>
+    <string name="network_section_nearby">NEARBY</string>
+    <string name="network_section_links">LINKS</string>
+    <string name="network_no_peers">No devices nearby</string>
+    <string name="network_no_peers_hint">Peer discovery ships with the Mesh Relay module.</string>
+    <string name="network_toggle_mesh">Mesh Relay</string>
+    <string name="network_toggle_wifi_drop">Local Wi-Fi Drop</string>
+    <string name="network_toggle_hotspot">Local Hotspot</string>
+    <string name="network_host_wiki">Host Local Wikipedia</string>
+    <string name="network_host_note">Local LAN hosting unlocks once the Network &amp; Wikipedia modules are installed.</string>
+
+    <!-- Local Pack Import v1 -->
+    <string name="modules_section_installed">INSTALLED PACKS</string>
+    <string name="modules_action_remove">Remove</string>
+    <string name="modules_pack_meta">%1$s · %2$d articles · %3$s</string>
+    <string name="modules_import_success">Installed “%1$s” (%2$d articles, SHA-256 verified).</string>
+    <string name="modules_import_checksum_error">SHA-256 mismatch — this pack file may be altered or damaged.</string>
+    <string name="modules_import_size_error">Pack size does not match its manifest.</string>
+    <string name="modules_import_schema_error">Unsupported pack schema version (%1$d).</string>
+    <string name="modules_import_invalid">Could not read this .pack file. Choose a valid Drakdu v1 JSON pack.</string>
+    <string name="modules_import_too_large">File exceeds the 8 MB local text pack import limit.</string>
+
+    <!-- Knowledge Library Index -->
+    <string name="knowledge_search_placeholder">Search guides</string>
+    <string name="knowledge_empty">No matching guides</string>
+    <string name="knowledge_empty_hint">Try another keyword or import a .pack archive.</string>
+    <string name="knowledge_section_saved">SAVED</string>
+    <string name="knowledge_section_guides">GUIDES</string>
+    <string name="knowledge_item_count">%1$d guides</string>
+
+    <!-- Notes & Checklists -->
+    <string name="notes_title">Notes</string>
+    <string name="notes_tab_notes">Notes</string>
+    <string name="notes_tab_checklist">Checklist</string>
+    <string name="notes_new_title">Title</string>
+    <string name="notes_new_body">Write an offline note…</string>
+    <string name="notes_action_save">Save</string>
+    <string name="notes_empty">No notes yet</string>
+    <string name="notes_empty_hint">Keep emergency contacts, radio frequencies, or quick notes on this device.</string>
+    <string name="checklist_add_placeholder">Add checklist item</string>
+    <string name="checklist_action_add">Add</string>
+    <string name="checklist_reset">Reset defaults</string>
+
+    <!-- Unit Converter -->
+    <string name="converter_title">Convert</string>
+    <string name="converter_cat_length">Length</string>
+    <string name="converter_cat_weight">Weight</string>
+    <string name="converter_cat_temp">Temp</string>
+    <string name="converter_cat_volume">Volume</string>
+    <string name="converter_cat_speed">Speed</string>
+    <string name="converter_value_label">Value</string>
+    <string name="converter_swap">Swap units</string>
+    <string name="item_convert_short">Convert</string>
+    <string name="item_guides_short">Guides</string>
 </resources>

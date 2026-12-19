@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Drakdu — App Library</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed": "#001f24",
+            "on-secondary-fixed": "#0b1e24",
+            "on-tertiary-fixed-variant": "#663d17",
+            "survival-tint": "#F2E7E5",
+            "secondary-fixed": "#d2e6ee",
+            "background": "#f8f9fa",
+            "knowledge-stroke": "#265371",
+            "files-tint": "#E8EBF4",
+            "surface-container": "#edeeee",
+            "survival-stroke": "#7B423D",
+            "secondary": "#4e6168",
+            "surface": "#FFFFFF",
+            "network-stroke": "#22614B",
+            "accent-soft": "#E3EFF1",
+            "secondary-container": "#cfe3eb",
+            "tertiary-fixed": "#ffdcc2",
+            "on-background": "#191c1d",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#054e58",
+            "on-tertiary-container": "#f5b988",
+            "canvas": "#F2F5F6",
+            "surface-container-low": "#f2f4f4",
+            "primary-fixed": "#b1ecf8",
+            "utilities-tint": "#F0ECE6",
+            "secondary-fixed-dim": "#b6cad2",
+            "surface-variant": "#e1e3e3",
+            "error": "#ba1a1a",
+            "surface-bright": "#f8f9fa",
+            "inverse-on-surface": "#eff1f1",
+            "knowledge-tint": "#E3ECF2",
+            "surface-container-highest": "#e1e3e3",
+            "on-surface-variant": "#40484a",
+            "inverse-surface": "#2e3131",
+            "utilities-stroke": "#6C5A41",
+            "on-tertiary-fixed": "#2e1500",
+            "network-tint": "#E2EFEA",
+            "subtle-fill": "#E8EEF0",
+            "on-secondary": "#ffffff",
+            "on-surface": "#191c1d",
+            "primary-text": "#111E22",
+            "inverse-primary": "#96d0db",
+            "primary": "#00424b",
+            "error-container": "#ffdad6",
+            "on-primary-container": "#95cfdb",
+            "translucent-chrome": "rgba(248, 250, 251, 0.82)",
+            "tertiary": "#58320c",
+            "surface-tint": "#2a6671",
+            "outline-variant": "#bfc8ca",
+            "files-stroke": "#3C4B74",
+            "on-error": "#ffffff",
+            "primary-container": "#1a5a64",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#734821",
+            "surface-dim": "#d9dadb",
+            "secondary-text": "#5C6F76",
+            "tertiary-text": "#8B9CA2",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#f6ba8a",
+            "surface-container-high": "#e7e8e9",
+            "on-secondary-container": "#53666c",
+            "on-secondary-fixed-variant": "#374a50",
+            "primary-fixed-dim": "#96d0db",
+            "ai-tint": "#E4ECEB",
+            "hairline-border": "rgba(18, 35, 40, 0.08)",
+            "outline": "#70797a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "20px",
+            "space-xl": "32px",
+            "space-sm": "8px",
+            "space-lg": "24px",
+            "gutter": "12px",
+            "space-md": "16px",
+            "space-xs": "4px"
+          },
+          "fontFamily": {
+            "body": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "row-title": ["Plus Jakarta Sans"],
+            "modal-title": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "meta-caption": ["Plus Jakarta Sans"],
+            "category-label": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body": ["16px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg": ["34px", { "lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "row-title": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "modal-title": ["20px", { "lineHeight": "24px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "meta-caption": ["13px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "category-label": ["13px", { "lineHeight": "16px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24;
+    }
+    .ambient-card {
+      box-shadow: 0 2px 12px rgba(18, 35, 40, 0.04);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-primary-text font-body antialiased flex justify-center min-h-screen">
+<!-- iPhone 390x844 Frame -->
+<div class="relative w-full max-w-[390px] min-h-[844px] bg-canvas flex flex-col justify-between overflow-hidden">
+<!-- Top Section: Status Bar + Header + Search -->
+<div>
+<!-- Minimal iOS Status Bar -->
+<div class="flex items-center justify-between px-margin pt-3 pb-1 text-primary-text select-none">
+<span class="font-category-label text-category-label tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5">
+<!-- Signal Bars -->
+<svg class="w-4 h-3 text-primary-text" fill="currentColor" viewbox="0 0 18 12">
+<rect height="4" rx="0.8" width="2.5" x="1" y="8"></rect>
+<rect height="6.5" rx="0.8" width="2.5" x="5" y="5.5"></rect>
+<rect height="9" rx="0.8" width="2.5" x="9" y="3"></rect>
+<rect height="11.5" rx="0.8" width="2.5" x="13" y="0.5"></rect>
+</svg>
+<!-- Wi-Fi -->
+<svg class="w-4 h-3 text-primary-text" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewbox="0 0 16 12">
+<path d="M1.5 4.2C5.2 1 10.8 1 14.5 4.2"></path>
+<path d="M4.2 7C6.4 5 9.6 5 11.8 7"></path>
+<circle cx="8" cy="10" fill="currentColor" r="1" stroke="none"></circle>
+</svg>
+<!-- Battery -->
+<div class="flex items-center gap-0.5">
+<div class="w-[22px] h-[11px] rounded-[3px] border border-primary-text/40 p-[1.5px] flex items-center">
+<div class="w-full h-full bg-primary-text rounded-[1.5px]"></div>
+</div>
+<div class="w-[1.5px] h-[4px] bg-primary-text/40 rounded-r-sm"></div>
+</div>
+</div>
+</div>
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-margin pt-space-md pb-space-sm bg-canvas dark:bg-inverse-surface">
+<h1 class="text-headline-lg-mobile font-headline-lg-mobile text-primary-text dark:text-inverse-on-surface">Drakdu</h1>
+<button aria-label="Add" class="w-10 h-10 rounded-full bg-surface border border-hairline-border flex items-center justify-center text-primary-text hover:bg-subtle-fill active:scale-95 transition-transform duration-150 ambient-card" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</header>
+<!-- Search Pill -->
+<div class="px-margin pt-space-xs pb-space-md">
+<div class="flex items-center gap-2.5 bg-subtle-fill rounded-full px-4 h-10">
+<svg class="w-4 h-4 text-tertiary-text shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="11" cy="11" r="7"></circle>
+<path d="m20 20-3.5-3.5"></path>
+</svg>
+<input class="w-full bg-transparent border-none p-0 text-body font-body text-primary-text placeholder:text-tertiary-text focus:ring-0 focus:outline-none" placeholder="Search" type="text"/>
+</div>
+</div>
+<!-- Main Body: 2-Column App Library Folder Grid -->
+<main class="px-margin pt-1 pb-28">
+<div class="grid grid-cols-2 gap-x-4 gap-y-5">
+<!-- Folder 1: Knowledge -->
+<div class="flex flex-col items-center">
+<button class="w-full aspect-square bg-surface rounded-[26px] border border-hairline-border ambient-card p-3.5 grid grid-cols-2 gap-2.5 active:scale-95 transition-transform duration-150" type="button">
+<!-- Open Book -->
+<div class="rounded-xl bg-knowledge-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-knowledge-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v16H4.5A2.5 2.5 0 0 0 2 21V5.5Z"></path>
+<path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v16h7.5a2.5 2.5 0 0 1 2.5 2V5.5Z"></path>
+</svg>
+</div>
+<!-- Globe / Atlas -->
+<div class="rounded-xl bg-knowledge-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-knowledge-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9"></circle>
+<path d="M3.6 9h16.8M3.6 15h16.8"></path>
+<path d="M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"></path>
+</svg>
+</div>
+<!-- Medical Cross -->
+<div class="rounded-xl bg-knowledge-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-knowledge-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6v-6Z"></path>
+</svg>
+</div>
+<!-- Dictionary Bookmark -->
+<div class="rounded-xl bg-knowledge-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-knowledge-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4-7 4v-16a1 1 0 0 1 1-1Z"></path>
+</svg>
+</div>
+</button>
+<span class="font-category-label text-category-label text-primary-text mt-2 text-center">Knowledge</span>
+</div>
+<!-- Folder 2: Local AI -->
+<div class="flex flex-col items-center">
+<button class="w-full aspect-square bg-surface rounded-[26px] border border-hairline-border ambient-card p-3.5 grid grid-cols-2 gap-2.5 active:scale-95 transition-transform duration-150" type="button">
+<!-- Sparkle Node -->
+<div class="rounded-xl bg-ai-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-primary-container" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3Z"></path>
+<path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"></path>
+</svg>
+</div>
+<!-- Microphone Waveform -->
+<div class="rounded-xl bg-ai-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-primary-container" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M4 12v0M8 8v8M12 5v14M16 8v8M20 12v0"></path>
+</svg>
+</div>
+<!-- Translate Glyphs -->
+<div class="rounded-xl bg-ai-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-primary-container" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M4 6h9M8.5 4v2M6 6c0 4 2.5 7 5.5 8.5M11 6c-.8 3.2-2.8 6-5.5 8"></path>
+<path d="M13 19l3.5-8 3.5 8M14.2 16.5h4.6"></path>
+</svg>
+</div>
+<!-- Scan Text -->
+<div class="rounded-xl bg-ai-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-primary-container" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h2M17 20h2a1 1 0 0 0 1-1v-2"></path>
+<path d="M8 9h8M8 12h8M8 15h5"></path>
+</svg>
+</div>
+</button>
+<span class="font-category-label text-category-label text-primary-text mt-2 text-center">Local AI</span>
+</div>
+<!-- Folder 3: Files -->
+<div class="flex flex-col items-center">
+<button class="w-full aspect-square bg-surface rounded-[26px] border border-hairline-border ambient-card p-3.5 grid grid-cols-2 gap-2.5 active:scale-95 transition-transform duration-150" type="button">
+<!-- Merge Pages -->
+<div class="rounded-xl bg-files-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-files-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="13" rx="2" width="11" x="4" y="4"></rect>
+<path d="M9 17v2a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path>
+</svg>
+</div>
+<!-- Scissors / Split -->
+<div class="rounded-xl bg-files-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-files-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<circle cx="6.5" cy="7.5" r="2.5"></circle>
+<circle cx="6.5" cy="16.5" r="2.5"></circle>
+<path d="M8.6 9.1 19 18M8.6 14.9 19 6"></path>
+</svg>
+</div>
+<!-- Compress Arrows -->
+<div class="rounded-xl bg-files-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-files-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M4 14h6v6M20 10h-6V4M10 14l-6 6M14 10l6-6"></path>
+</svg>
+</div>
+<!-- Padlock -->
+<div class="rounded-xl bg-files-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-files-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="10" rx="2.5" width="14" x="5" y="10"></rect>
+<path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+</svg>
+</div>
+</button>
+<span class="font-category-label text-category-label text-primary-text mt-2 text-center">Files</span>
+</div>
+<!-- Folder 4: Network -->
+<div class="flex flex-col items-center">
+<button class="w-full aspect-square bg-surface rounded-[26px] border border-hairline-border ambient-card p-3.5 grid grid-cols-2 gap-2.5 active:scale-95 transition-transform duration-150" type="button">
+<!-- Mesh Nodes -->
+<div class="rounded-xl bg-network-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-network-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<circle cx="12" cy="5.5" r="2.2"></circle>
+<circle cx="6" cy="17.5" r="2.2"></circle>
+<circle cx="18" cy="17.5" r="2.2"></circle>
+<path d="M10.8 7.4 7.2 15.6M13.2 7.4l3.6 8.2M8.2 17.5h7.6"></path>
+</svg>
+</div>
+<!-- Broadcast Waves -->
+<div class="rounded-xl bg-network-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-network-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<circle cx="12" cy="12" fill="currentColor" r="1.5"></circle>
+<path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"></path>
+<path d="M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"></path>
+</svg>
+</div>
+<!-- Direct Transfer Arrows -->
+<div class="rounded-xl bg-network-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-network-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M16 4l4 4-4 4M20 8H6"></path>
+<path d="M8 20l-4-4 4-4M4 16h14"></path>
+</svg>
+</div>
+<!-- Radio -->
+<div class="rounded-xl bg-network-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-network-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="11" rx="2.5" width="16" x="4" y="9"></rect>
+<path d="M7 9l9-5"></path>
+<circle cx="9.5" cy="14.5" r="2"></circle>
+<path d="M14.5 13h2.5M14.5 16h2.5"></path>
+</svg>
+</div>
+</button>
+<span class="font-category-label text-category-label text-primary-text mt-2 text-center">Network</span>
+</div>
+<!-- Folder 5: Utilities -->
+<div class="flex flex-col items-center">
+<button class="w-full aspect-square bg-surface rounded-[26px] border border-hairline-border ambient-card p-3.5 grid grid-cols-2 gap-2.5 active:scale-95 transition-transform duration-150" type="button">
+<!-- Compass -->
+<div class="rounded-xl bg-utilities-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-utilities-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9"></circle>
+<polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+</svg>
+</div>
+<!-- Ruler / Convert -->
+<div class="rounded-xl bg-utilities-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-utilities-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="8" rx="1.5" width="18" x="3" y="8"></rect>
+<path d="M7 8v3M11 8v4M15 8v3"></path>
+</svg>
+</div>
+<!-- Calculator -->
+<div class="rounded-xl bg-utilities-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-utilities-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="17" rx="2.5" width="14" x="5" y="3.5"></rect>
+<path d="M8.5 7.5h7M8.5 12h1.5M12 12h1.5M15.5 12h0M8.5 16h1.5M12 16h1.5M15.5 16h0"></path>
+</svg>
+</div>
+<!-- Notebook -->
+<div class="rounded-xl bg-utilities-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-utilities-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="17" rx="2" width="14" x="5" y="3.5"></rect>
+<path d="M9 3.5v17M12.5 8.5h3.5M12.5 12h3.5"></path>
+</svg>
+</div>
+</button>
+<span class="font-category-label text-category-label text-primary-text mt-2 text-center">Utilities</span>
+</div>
+<!-- Folder 6: Survival -->
+<div class="flex flex-col items-center">
+<button class="w-full aspect-square bg-surface rounded-[26px] border border-hairline-border ambient-card p-3.5 grid grid-cols-2 gap-2.5 active:scale-95 transition-transform duration-150" type="button">
+<!-- Flame / Shelter -->
+<div class="rounded-xl bg-survival-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-survival-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M12 3c.5 3.5-3 5.5-3 9a4.5 4.5 0 0 0 9 0c0-2.5-1.5-4.5-3-6-1 1.5-2 2-3 2Z"></path>
+</svg>
+</div>
+<!-- First-Aid Kit -->
+<div class="rounded-xl bg-survival-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-survival-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="13" rx="2.5" width="16" x="4" y="7"></rect>
+<path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"></path>
+<path d="M12 10.5v6M9 13.5h6"></path>
+</svg>
+</div>
+<!-- Checklist -->
+<div class="rounded-xl bg-survival-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-survival-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M5 7.5l2 2 3.5-3.5M13 8h6M5 15.5l2 2 3.5-3.5M13 16h6"></path>
+</svg>
+</div>
+<!-- Flashlight -->
+<div class="rounded-xl bg-survival-tint flex items-center justify-center">
+<svg class="w-6 h-6 text-survival-stroke" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M7 4h10l-1.5 4.5v10a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-10L7 4Z"></path>
+<path d="M7.5 8.5h9M12 12v2"></path>
+</svg>
+</div>
+</button>
+<span class="font-category-label text-category-label text-primary-text mt-2 text-center">Survival</span>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar + iOS Home Indicator -->
+<nav class="fixed bottom-0 w-full max-w-[390px] z-50 flex flex-col items-center px-margin pb-2 pointer-events-none">
+<div class="pointer-events-auto flex justify-around items-center gap-1 bg-translucent-chrome dark:bg-inverse-surface backdrop-blur-xl rounded-full border border-hairline-border dark:border-outline-variant shadow-sm p-1.5">
+<!-- Active Tab: Library -->
+<a class="flex flex-col items-center justify-center bg-accent-soft dark:bg-primary-container text-primary dark:text-on-primary-container rounded-full px-space-md py-space-xs active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">apps</span>
+<span class="text-meta-caption font-meta-caption mt-0.5">Library</span>
+</a>
+<!-- Inactive Tab: AI -->
+<a class="flex flex-col items-center justify-center text-secondary-text dark:text-tertiary-text px-space-md py-space-xs rounded-full hover:bg-subtle-fill dark:hover:bg-surface-container-high active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+<span class="text-meta-caption font-meta-caption mt-0.5">AI</span>
+</a>
+<!-- Inactive Tab: Network -->
+<a class="flex flex-col items-center justify-center text-secondary-text dark:text-tertiary-text px-space-md py-space-xs rounded-full hover:bg-subtle-fill dark:hover:bg-surface-container-high active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+<span class="text-meta-caption font-meta-caption mt-0.5">Network</span>
+</a>
+</div>
+<!-- iOS Home Indicator Pill -->
+<div class="w-[134px] h-[5px] bg-primary-text/20 rounded-full mt-2.5"></div>
+</nav>
+</div>
+</body></html>

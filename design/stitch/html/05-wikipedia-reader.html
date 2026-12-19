@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Drakdu — Solar still</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#2e3131",
+            "primary-container": "#1a5a64",
+            "on-surface-variant": "#40484a",
+            "surface-bright": "#f8f9fa",
+            "on-tertiary": "#ffffff",
+            "primary-fixed-dim": "#96d0db",
+            "tertiary-fixed": "#ffdcc2",
+            "surface-dim": "#d9dadb",
+            "utilities-stroke": "#6C5A41",
+            "secondary": "#4e6168",
+            "surface-tint": "#2a6671",
+            "surface": "#FFFFFF",
+            "on-primary": "#ffffff",
+            "files-tint": "#E8EBF4",
+            "primary": "#00424b",
+            "files-stroke": "#3C4B74",
+            "on-secondary-fixed": "#0b1e24",
+            "ai-tint": "#E4ECEB",
+            "secondary-fixed-dim": "#b6cad2",
+            "knowledge-tint": "#E3ECF2",
+            "secondary-container": "#cfe3eb",
+            "on-tertiary-fixed-variant": "#663d17",
+            "knowledge-stroke": "#265371",
+            "on-surface": "#191c1d",
+            "subtle-fill": "#E8EEF0",
+            "secondary-fixed": "#d2e6ee",
+            "inverse-on-surface": "#eff1f1",
+            "on-primary-container": "#95cfdb",
+            "tertiary-fixed-dim": "#f6ba8a",
+            "inverse-primary": "#96d0db",
+            "surface-container-highest": "#e1e3e3",
+            "background": "#f8f9fa",
+            "on-primary-fixed-variant": "#054e58",
+            "network-tint": "#E2EFEA",
+            "on-tertiary-container": "#f5b988",
+            "on-tertiary-fixed": "#2e1500",
+            "tertiary-container": "#734821",
+            "outline-variant": "#bfc8ca",
+            "primary-text": "#111E22",
+            "utilities-tint": "#F0ECE6",
+            "on-secondary-container": "#53666c",
+            "accent-soft": "#E3EFF1",
+            "secondary-text": "#5C6F76",
+            "surface-variant": "#e1e3e3",
+            "surface-container": "#edeeee",
+            "tertiary": "#58320c",
+            "surface-container-low": "#f2f4f4",
+            "network-stroke": "#22614B",
+            "survival-stroke": "#7B423D",
+            "on-background": "#191c1d",
+            "primary-fixed": "#b1ecf8",
+            "hairline-border": "rgba(18, 35, 40, 0.08)",
+            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "translucent-chrome": "rgba(248, 250, 251, 0.82)",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#e7e8e9",
+            "tertiary-text": "#8B9CA2",
+            "outline": "#70797a",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#001f24",
+            "on-error-container": "#93000a",
+            "on-secondary": "#ffffff",
+            "canvas": "#F2F5F6",
+            "survival-tint": "#F2E7E5",
+            "on-secondary-fixed-variant": "#374a50"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "24px",
+            "space-md": "16px",
+            "space-xl": "32px",
+            "space-xs": "4px",
+            "gutter": "12px",
+            "space-sm": "8px",
+            "margin": "20px"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "meta-caption": ["Plus Jakarta Sans"],
+            "category-label": ["Plus Jakarta Sans"],
+            "row-title": ["Plus Jakarta Sans"],
+            "body": ["Plus Jakarta Sans"],
+            "modal-title": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["34px", { "lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "meta-caption": ["13px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "category-label": ["13px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "row-title": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "body": ["16px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "modal-title": ["20px", { "lineHeight": "24px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.03em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .editorial-serif {
+      font-family: "New York", "Iowan Old Style", "Georgia", serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface-container flex items-center justify-center min-h-screen p-0 sm:p-6 antialiased selection:bg-accent-soft selection:text-primary">
+<!-- iPhone 16 Pro Viewport (390 x 844) -->
+<div class="relative w-[390px] h-[844px] overflow-hidden sm:rounded-[48px] sm:shadow-2xl sm:border sm:border-hairline-border flex flex-col" style="background-color: #FAFBFB;">
+<!-- 1. Minimal iOS Status Bar -->
+<header class="w-full px-6 pt-3.5 pb-2 flex items-center justify-between shrink-0 select-none">
+<span class="font-category-label text-category-label text-primary-text tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5 text-primary-text">
+<!-- Signal -->
+<svg aria-hidden="true" class="w-4 h-3" fill="currentColor" viewbox="0 0 18 12">
+<rect height="4" rx="1" width="3" x="0" y="8"></rect>
+<rect height="6.5" rx="1" width="3" x="4.5" y="5.5"></rect>
+<rect height="9" rx="1" width="3" x="9" y="3"></rect>
+<rect height="12" rx="1" width="3" x="13.5" y="0"></rect>
+</svg>
+<!-- Wi-Fi -->
+<svg aria-hidden="true" class="w-4 h-3" fill="currentColor" viewbox="0 0 16 12">
+<path d="M8 9.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-3.6-2a5.2 5.2 0 0 1 7.2 0 .75.75 0 1 0 1.06-1.06 6.7 6.7 0 0 0-9.32 0A.75.75 0 0 0 4.4 7.6zm-2.6-2.6a8.8 8.8 0 0 1 12.4 0 .75.75 0 1 0 1.06-1.06 10.3 10.3 0 0 0-14.52 0A.75.75 0 0 0 1.8 5z"></path>
+</svg>
+<!-- Battery -->
+<div class="flex items-center gap-0.5">
+<div class="w-[22px] h-[11px] rounded-[3.5px] border border-primary-text/40 p-[1.5px] flex items-center">
+<div class="w-full h-full bg-primary-text rounded-[1.5px]"></div>
+</div>
+<div class="w-[1.5px] h-[4px] bg-primary-text/40 rounded-r-sm"></div>
+</div>
+</div>
+</header>
+<!-- 2. Quiet Minimal Top Bar -->
+<nav class="w-full px-5 py-2 flex items-center justify-between shrink-0">
+<button aria-label="Back" class="w-9 h-9 rounded-full bg-subtle-fill/80 flex items-center justify-center text-primary-text hover:bg-subtle-fill active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<div class="flex items-center gap-2">
+<button aria-label="Bookmark article" class="w-9 h-9 rounded-full flex items-center justify-center text-secondary-text hover:bg-subtle-fill/70 active:scale-95 transition-all duration-150" id="bookmark-btn">
+<span class="material-symbols-outlined text-[20px]" id="bookmark-icon">bookmark</span>
+</button>
+<button aria-label="Search in article" class="w-9 h-9 rounded-full flex items-center justify-center text-secondary-text hover:bg-subtle-fill/70 active:scale-95 transition-all duration-150">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</button>
+</div>
+</nav>
+<!-- Scrollable Editorial Content -->
+<main class="flex-1 overflow-y-auto no-scrollbar pb-28">
+<!-- 3. Editorial Article Header -->
+<header class="px-6 pt-4 pb-4">
+<p class="font-meta-caption text-[11px] font-medium uppercase tracking-[0.08em] text-secondary-text mb-1.5">
+          WIKIPEDIA
+        </p>
+<h1 class="editorial-serif text-[32px] leading-[36px] font-semibold tracking-[-0.025em] text-primary-text pb-4">
+          Solar still
+        </h1>
+<div class="w-full h-[0.5px] bg-hairline-border"></div>
+</header>
+<!-- 4. Long-form Editorial Prose -->
+<article class="px-6 pt-2">
+<p class="editorial-serif text-[17px] leading-[1.58] text-[#1C2B30]">
+          A solar still distills water using sunlight alone. Evaporated vapor condenses against a cooler transparent cover and collects in a separate basin, leaving salts and most sediment behind.
+        </p>
+<!-- 5. Clean Minimalist Technical Line Diagram Card -->
+<figure class="rounded-[18px] bg-canvas px-4 py-2 my-4">
+<div class="w-full flex items-center justify-center overflow-hidden rounded-lg">
+<svg aria-label="Pit Solar Still Cross-Section Diagram" class="w-full max-w-[280px] h-auto mx-auto mb-3" fill="none" role="img" viewbox="0 0 320 160" xmlns="http://www.w3.org/2000/svg"><path d="M20 54H62C74 54 88 128 118 134H202C232 128 246 54 258 54H300" stroke="#111E22" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M28 66H44M276 66H292M48 80H62M258 80H272M74 108H86M234 108H246M108 144H132M188 144H212M150 148H170" stroke="#111E22" stroke-linecap="round" stroke-opacity="0.28" stroke-width="1.25"></path><path d="M138 104L142 134H178L182 104" stroke="#111E22" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M141 122H179" stroke="#1A5A64" stroke-linecap="round" stroke-width="1.5"></path><path d="M52 54C56 46 66 46 70 54" fill="#F2F5F6" stroke="#111E22" stroke-linecap="round" stroke-width="1.5"></path><path d="M250 54C254 46 264 46 268 54" fill="#F2F5F6" stroke="#111E22" stroke-linecap="round" stroke-width="1.5"></path><path d="M61 52L160 80L259 52" stroke="#1A5A64" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><rect fill="#F2F5F6" height="9" rx="4.5" stroke="#111E22" stroke-width="1.5" width="16" x="152" y="70"></rect><circle cx="104" cy="68" fill="#1A5A64" r="1.5"></circle><circle cx="124" cy="74" fill="#1A5A64" r="1.5"></circle><circle cx="216" cy="68" fill="#1A5A64" r="1.5"></circle><circle cx="196" cy="74" fill="#1A5A64" r="1.5"></circle><path d="M160 85C160 85 157.5 89 157.5 91.2C157.5 92.6 158.6 93.7 160 93.7C161.4 93.7 162.5 92.6 162.5 91.2C162.5 89 160 85 160 85Z" fill="#1A5A64"></path><path d="M102 114C100 107 104 101 102 94M102 94L99.5 97.5M102 94L104.5 97.5" stroke="#1A5A64" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45" stroke-width="1.25"></path><path d="M218 114C220 107 216 101 218 94M218 94L215.5 97.5M218 94L220.5 97.5" stroke="#1A5A64" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45" stroke-width="1.25"></path></svg>
+</div>
+<figcaption class="mt-3 font-meta-caption text-[12.5px] leading-[17px] text-secondary-text text-center">Pit solar still cross-section.</figcaption>
+</figure>
+<!-- 6. Next Clean Section Heading & Prose -->
+<section class="">
+<h2 class="editorial-serif text-[21px] leading-[26px] font-semibold tracking-[-0.015em] text-primary-text mb-1">
+            Construction
+          </h2>
+<p class="editorial-serif text-[17px] leading-[1.58] text-[#1C2B30]">
+            Dig a shallow bowl in sunlit soil, place a clean container at the center, and stretch clear plastic tightly over the opening. Weigh the edges with soil and rest a small stone over the center so droplets slide inward.
+          </p>
+</section>
+</article>
+</main>
+<!-- 7. Floating Sleek Translucent Bottom Reader Pill -->
+<div class="absolute bottom-6 left-0 right-0 flex justify-center pointer-events-none z-20">
+<div class="pointer-events-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-hairline-border shadow-[0_2px_12px_rgba(18,35,40,0.06)] backdrop-blur-xl" style="background-color: rgba(250, 251, 251, 0.88);">
+<button aria-label="Table of contents" class="w-11 h-10 rounded-full flex items-center justify-center text-primary-text hover:bg-subtle-fill/80 active:scale-95 transition-all duration-150">
+<span class="material-symbols-outlined text-[20px]">format_list_bulleted</span>
+</button>
+<button aria-label="Typography settings" class="w-11 h-10 rounded-full flex items-center justify-center text-primary-text hover:bg-subtle-fill/80 active:scale-95 transition-all duration-150">
+<span class="editorial-serif text-[16px] font-semibold tracking-tight">Aa</span>
+</button>
+<button aria-label="Share or export" class="w-11 h-10 rounded-full flex items-center justify-center text-primary-text hover:bg-subtle-fill/80 active:scale-95 transition-all duration-150">
+<span class="material-symbols-outlined text-[20px]">ios_share</span>
+</button>
+</div>
+</div>
+<!-- Subtle iOS Home Indicator -->
+<div class="absolute bottom-2 left-0 right-0 flex justify-center pointer-events-none z-20">
+<div class="w-[134px] h-[5px] rounded-full bg-primary-text/20"></div>
+</div>
+</div>
+<script>
+    const bookmarkBtn = document.getElementById('bookmark-btn');
+    const bookmarkIcon = document.getElementById('bookmark-icon');
+    let bookmarked = false;
+
+    bookmarkBtn.addEventListener('click', () => {
+      bookmarked = !bookmarked;
+      bookmarkIcon.style.fontVariationSettings = bookmarked
+        ? "'FILL' 1, 'wght' 350, 'GRAD' 0, 'opsz' 24"
+        : "'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24";
+      bookmarkBtn.classList.toggle('text-primary', bookmarked);
+      bookmarkBtn.classList.toggle('text-secondary-text', !bookmarked);
+    });
+  </script>
+</body></html>

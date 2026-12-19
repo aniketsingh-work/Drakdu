@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Drakdu — Knowledge</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "translucent-chrome": "rgba(248, 250, 251, 0.82)",
+            "tertiary-fixed-dim": "#f6ba8a",
+            "network-tint": "#E2EFEA",
+            "utilities-tint": "#F0ECE6",
+            "primary-container": "#1a5a64",
+            "tertiary": "#58320c",
+            "survival-stroke": "#7B423D",
+            "hairline-border": "rgba(18, 35, 40, 0.08)",
+            "on-surface": "#191c1d",
+            "on-background": "#191c1d",
+            "on-tertiary-fixed": "#2e1500",
+            "on-surface-variant": "#40484a",
+            "secondary-container": "#cfe3eb",
+            "inverse-on-surface": "#eff1f1",
+            "error": "#ba1a1a",
+            "surface-variant": "#e1e3e3",
+            "error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#054e58",
+            "secondary-fixed-dim": "#b6cad2",
+            "inverse-surface": "#2e3131",
+            "primary-fixed": "#b1ecf8",
+            "knowledge-tint": "#E3ECF2",
+            "primary-text": "#111E22",
+            "tertiary-container": "#734821",
+            "secondary-text": "#5C6F76",
+            "primary-fixed-dim": "#96d0db",
+            "surface-container": "#edeeee",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#4e6168",
+            "surface": "#FFFFFF",
+            "on-primary-container": "#95cfdb",
+            "tertiary-fixed": "#ffdcc2",
+            "background": "#f8f9fa",
+            "subtle-fill": "#E8EEF0",
+            "surface-bright": "#f8f9fa",
+            "inverse-primary": "#96d0db",
+            "on-tertiary-container": "#f5b988",
+            "on-primary": "#ffffff",
+            "on-error": "#ffffff",
+            "files-tint": "#E8EBF4",
+            "secondary-fixed": "#d2e6ee",
+            "on-tertiary-fixed-variant": "#663d17",
+            "on-secondary-container": "#53666c",
+            "primary": "#00424b",
+            "survival-tint": "#F2E7E5",
+            "surface-dim": "#d9dadb",
+            "outline-variant": "#bfc8ca",
+            "knowledge-stroke": "#265371",
+            "surface-tint": "#2a6671",
+            "files-stroke": "#3C4B74",
+            "on-secondary-fixed": "#0b1e24",
+            "surface-container-low": "#f2f4f4",
+            "surface-container-high": "#e7e8e9",
+            "surface-container-highest": "#e1e3e3",
+            "outline": "#70797a",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#001f24",
+            "on-secondary-fixed-variant": "#374a50",
+            "on-error-container": "#93000a",
+            "canvas": "#F2F5F6",
+            "on-tertiary": "#ffffff",
+            "accent-soft": "#E3EFF1",
+            "tertiary-text": "#8B9CA2",
+            "network-stroke": "#22614B",
+            "utilities-stroke": "#6C5A41",
+            "ai-tint": "#E4ECEB"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "12px",
+            "space-sm": "8px",
+            "space-xs": "4px",
+            "space-xl": "32px",
+            "space-md": "16px",
+            "margin": "20px",
+            "space-lg": "24px"
+          },
+          "fontFamily": {
+            "meta-caption": [
+              "Plus Jakarta Sans"
+            ],
+            "category-label": [
+              "Plus Jakarta Sans"
+            ],
+            "body": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg-mobile": [
+              "Plus Jakarta Sans"
+            ],
+            "modal-title": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "row-title": [
+              "Plus Jakarta Sans"
+            ]
+          },
+          "fontSize": {
+            "meta-caption": [
+              "13px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "400"
+              }
+            ],
+            "category-label": [
+              "13px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "600"
+              }
+            ],
+            "body": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.03em",
+                "fontWeight": "700"
+              }
+            ],
+            "modal-title": [
+              "20px",
+              {
+                "lineHeight": "24px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg": [
+              "34px",
+              {
+                "lineHeight": "38px",
+                "letterSpacing": "-0.03em",
+                "fontWeight": "700"
+              }
+            ],
+            "row-title": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    .ios-drawer-card {
+      border-radius: 32px;
+      box-shadow: 0 2px 12px rgba(18, 35, 40, 0.04);
+    }
+    .ios-squircle {
+      border-radius: 18px;
+    }
+    .ios-device-frame {
+      width: 390px;
+      height: 844px;
+    }
+    @media (max-width: 420px) {
+      .ios-device-frame {
+        width: 100vw;
+        height: 100dvh;
+      }
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-low min-h-screen flex items-center justify-center font-body antialiased selection:bg-accent-soft">
+<div class="ios-device-frame relative bg-canvas overflow-hidden flex flex-col justify-between shadow-sm">
+<!-- Subtle Blurred Background Layer (Drakdu App Library Home underneath) -->
+<div aria-hidden="true" class="absolute inset-0 pointer-events-none select-none overflow-hidden px-margin pt-space-xl opacity-45 blur-xl scale-105">
+<div class="grid grid-cols-2 gap-gutter mt-space-xl">
+<div class="h-40 rounded-xl bg-surface border border-hairline-border p-space-md">
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="w-12 h-12 ios-squircle bg-survival-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-survival-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-survival-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-survival-tint"></div>
+</div>
+</div>
+<div class="h-40 rounded-xl bg-surface border border-hairline-border p-space-md">
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="w-12 h-12 ios-squircle bg-knowledge-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-knowledge-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-knowledge-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-knowledge-tint"></div>
+</div>
+</div>
+<div class="h-40 rounded-xl bg-surface border border-hairline-border p-space-md">
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="w-12 h-12 ios-squircle bg-network-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-network-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-network-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-network-tint"></div>
+</div>
+</div>
+<div class="h-40 rounded-xl bg-surface border border-hairline-border p-space-md">
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="w-12 h-12 ios-squircle bg-utilities-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-utilities-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-utilities-tint"></div>
+<div class="w-12 h-12 ios-squircle bg-utilities-tint"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Frosted Scrim -->
+<div aria-hidden="true" class="absolute inset-0 bg-translucent-chrome backdrop-blur-2xl pointer-events-none"></div>
+<!-- Minimal iOS Status Bar -->
+<header class="relative z-10 flex items-center justify-between px-space-lg pt-space-md pb-space-sm text-primary-text">
+<span class="font-category-label text-category-label tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">wifi</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</header>
+<!-- Main Expanded Folder Content -->
+<main class="relative z-10 flex-1 flex flex-col items-center justify-center px-margin -mt-space-md">
+<!-- Category Title -->
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary-text mb-space-lg text-center">
+        Knowledge
+      </h1>
+<!-- Translucent Frosted White Rounded Container -->
+<section aria-label="Knowledge modules" class="w-full ios-drawer-card bg-translucent-chrome backdrop-blur-xl border border-hairline-border p-space-lg">
+<div class="grid grid-cols-3 gap-x-space-md gap-y-space-lg">
+<!-- 1. Wikipedia -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle bg-knowledge-tint flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-knowledge-stroke text-[28px]" data-icon="menu_book">menu_book</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-primary-text text-center leading-tight">Wikipedia</span>
+</button>
+<!-- 2. Wiktionary -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle bg-knowledge-tint flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-knowledge-stroke text-[28px]" data-icon="bookmark">bookmark</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-primary-text text-center leading-tight">Wiktionary</span>
+</button>
+<!-- 3. Wikivoyage -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle bg-knowledge-tint flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-knowledge-stroke text-[28px]" data-icon="explore">explore</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-primary-text text-center leading-tight">Wikivoyage</span>
+</button>
+<!-- 4. Medical Guide -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle bg-knowledge-tint flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-knowledge-stroke text-[28px]" data-icon="medical_services">medical_services</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-primary-text text-center leading-tight">Medical Guide</span>
+</button>
+<!-- 5. Offline Maps -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle bg-knowledge-tint flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-knowledge-stroke text-[28px]" data-icon="map">map</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-primary-text text-center leading-tight">Offline Maps</span>
+</button>
+<!-- 6. Field Botany -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle bg-knowledge-tint flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-knowledge-stroke text-[28px]" data-icon="eco">eco</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-primary-text text-center leading-tight">Field Botany</span>
+</button>
+<!-- 7. Electronics -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle bg-knowledge-tint flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-knowledge-stroke text-[28px]" data-icon="memory">memory</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-primary-text text-center leading-tight">Electronics</span>
+</button>
+<!-- 8. Star Chart -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle bg-knowledge-tint flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-knowledge-stroke text-[28px]" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-primary-text text-center leading-tight">Star Chart</span>
+</button>
+<!-- 9. Add -->
+<button class="group flex flex-col items-center focus:outline-none active:scale-95 transition-transform duration-150" type="button">
+<div class="w-16 h-16 ios-squircle border border-dashed border-outline-variant bg-surface/40 flex items-center justify-center mb-space-sm group-hover:bg-subtle-fill transition-colors">
+<span class="material-symbols-outlined text-secondary-text text-[26px]" data-icon="add">add</span>
+</div>
+<span class="font-meta-caption text-meta-caption font-medium text-secondary-text text-center leading-tight">Add</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Bottom Close Button & iOS Home Indicator -->
+<footer class="relative z-10 flex flex-col items-center pb-space-sm pt-space-md">
+<button aria-label="Close Knowledge folder" class="w-11 h-11 rounded-full bg-translucent-chrome backdrop-blur-xl border border-hairline-border flex items-center justify-center text-primary-text hover:bg-subtle-fill active:scale-95 transition-all duration-150 mb-space-lg" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="close">close</span>
+</button>
+<!-- iOS Home Indicator -->
+<div class="w-32 h-1 rounded-full bg-primary-text/20"></div>
+</footer>
+</div>
+</body></html>
