@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Drakdu — Local AI Assistant</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#ffdcc2",
+            "files-stroke": "#3C4B74",
+            "secondary-fixed": "#d2e6ee",
+            "outline-variant": "#bfc8ca",
+            "on-tertiary-fixed": "#2e1500",
+            "on-surface-variant": "#40484a",
+            "secondary-fixed-dim": "#b6cad2",
+            "hairline-border": "rgba(18, 35, 40, 0.08)",
+            "network-tint": "#E2EFEA",
+            "surface-container-high": "#e7e8e9",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#0b1e24",
+            "surface-tint": "#2a6671",
+            "on-tertiary-fixed-variant": "#663d17",
+            "knowledge-tint": "#E3ECF2",
+            "on-secondary-container": "#53666c",
+            "translucent-chrome": "rgba(248, 250, 251, 0.82)",
+            "inverse-on-surface": "#eff1f1",
+            "primary-container": "#1a5a64",
+            "surface-dim": "#d9dadb",
+            "on-primary-container": "#95cfdb",
+            "primary-text": "#111E22",
+            "on-surface": "#191c1d",
+            "ai-tint": "#E4ECEB",
+            "on-background": "#191c1d",
+            "surface-container-lowest": "#ffffff",
+            "inverse-surface": "#2e3131",
+            "background": "#f8f9fa",
+            "tertiary": "#58320c",
+            "on-tertiary-container": "#f5b988",
+            "outline": "#70797a",
+            "error": "#ba1a1a",
+            "surface": "#FFFFFF",
+            "surface-container-highest": "#e1e3e3",
+            "surface-container-low": "#f2f4f4",
+            "tertiary-fixed-dim": "#f6ba8a",
+            "knowledge-stroke": "#265371",
+            "primary-fixed-dim": "#96d0db",
+            "survival-tint": "#F2E7E5",
+            "secondary-text": "#5C6F76",
+            "on-secondary-fixed-variant": "#374a50",
+            "canvas": "#F2F5F6",
+            "files-tint": "#E8EBF4",
+            "network-stroke": "#22614B",
+            "inverse-primary": "#96d0db",
+            "surface-variant": "#e1e3e3",
+            "on-primary-fixed-variant": "#054e58",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#edeeee",
+            "primary-fixed": "#b1ecf8",
+            "survival-stroke": "#7B423D",
+            "secondary": "#4e6168",
+            "error-container": "#ffdad6",
+            "surface-bright": "#f8f9fa",
+            "on-error-container": "#93000a",
+            "subtle-fill": "#E8EEF0",
+            "utilities-stroke": "#6C5A41",
+            "on-primary-fixed": "#001f24",
+            "utilities-tint": "#F0ECE6",
+            "tertiary-text": "#8B9CA2",
+            "on-primary": "#ffffff",
+            "primary": "#00424b",
+            "accent-soft": "#E3EFF1",
+            "on-error": "#ffffff",
+            "tertiary-container": "#734821",
+            "secondary-container": "#cfe3eb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "4px",
+            "space-xl": "32px",
+            "space-sm": "8px",
+            "space-lg": "24px",
+            "gutter": "12px",
+            "space-md": "16px",
+            "margin": "20px"
+          },
+          "fontFamily": {
+            "meta-caption": ["Plus Jakarta Sans"],
+            "category-label": ["Plus Jakarta Sans"],
+            "row-title": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "modal-title": ["Plus Jakarta Sans"],
+            "body": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "meta-caption": ["13px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "category-label": ["13px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "row-title": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "headline-lg": ["34px", { "lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "modal-title": ["20px", { "lineHeight": "24px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body": ["16px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.03em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24;
+    }
+    .ambient-shadow {
+      box-shadow: 0 2px 12px rgba(18, 35, 40, 0.04);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-primary-text font-body antialiased flex justify-center min-h-screen">
+<!-- iPhone 16 Pro Viewport Container (390x844) -->
+<div class="relative w-full max-w-[390px] h-[844px] bg-canvas flex flex-col overflow-hidden">
+<!-- Top Fixed Chrome: iOS Status Bar + Translucent Header -->
+<header class="sticky top-0 z-30 bg-translucent-chrome backdrop-blur-xl">
+<!-- Minimal iOS Status Bar -->
+<div class="flex items-center justify-between px-margin pt-3 pb-1.5 select-none">
+<span class="font-category-label text-category-label text-primary-text tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5 text-primary-text">
+<span class="material-symbols-outlined text-[16px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- Clean Translucent Top Navigation Bar -->
+<div class="flex items-center justify-between px-margin py-2.5">
+<!-- Left: Subtle Sidebar / Back Lines Icon -->
+<button aria-label="Menu" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full text-primary-text hover:bg-subtle-fill active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined text-[22px]" data-icon="dehaze">dehaze</span>
+</button>
+<!-- Center: Compact Pill Dropdown ("Qwen 4B ▾") -->
+<div class="relative">
+<button class="flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-surface/80 border border-hairline-border ambient-shadow text-primary-text font-category-label text-category-label hover:bg-surface active:scale-95 transition-all duration-150" id="model-selector-btn">
+<span id="selected-model">Qwen 4B</span>
+<span class="material-symbols-outlined text-[16px] text-secondary-text" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</button>
+<!-- Subtle Model Dropdown Menu -->
+<div class="hidden absolute left-1/2 -translate-x-1/2 mt-2 w-40 rounded-xl bg-surface border border-hairline-border ambient-shadow py-1 z-50" id="model-dropdown">
+<button class="model-option w-full text-left px-3.5 py-2 font-meta-caption text-meta-caption text-primary-text hover:bg-subtle-fill flex items-center justify-between" data-model="Qwen 4B">
+<span>Qwen 4B</span>
+<span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="check">check</span>
+</button>
+<button class="model-option w-full text-left px-3.5 py-2 font-meta-caption text-meta-caption text-secondary-text hover:bg-subtle-fill flex items-center justify-between" data-model="Llama 3.2 3B">
+<span>Llama 3.2 3B</span>
+</button>
+</div>
+</div>
+<!-- Right: Single Crisp Circular White Icon Button (Compose / New Chat) -->
+<button aria-label="New Chat" class="w-10 h-10 flex items-center justify-center rounded-full bg-surface border border-hairline-border ambient-shadow text-primary-text hover:bg-subtle-fill active:scale-95 transition-all duration-150">
+<span class="material-symbols-outlined text-[19px]" data-icon="edit_square">edit_square</span>
+</button>
+</div>
+</header>
+<!-- Open Calm Conversation Area -->
+<main class="flex-1 overflow-y-auto no-scrollbar px-margin pt-4 pb-44 space-y-6" id="chat-container">
+<!-- User Message 1 -->
+<div class="flex justify-end">
+<div class="max-w-[82%] bg-primary-container text-on-primary px-4 py-3 rounded-[20px] rounded-br-[6px] font-body text-body" style="border-radius: 20px 20px 6px 20px;">
+          How do I purify river water without a filter?
+        </div>
+</div>
+<!-- Assistant Message 1 (Pure clean editorial text directly on canvas) -->
+<div class="space-y-3.5 pr-2">
+<p class="font-body text-body text-primary-text leading-[1.5]">
+          Bring clear water to a rolling boil for 1 minute (3 minutes above 2,000 m), then let it cool covered.
+        </p>
+<ol class="space-y-1.5 pl-4 list-decimal font-body text-body text-primary-text leading-[1.5] marker:text-secondary-text">
+<li class="pl-1">Strain sediment through clean cloth first.</li>
+<li class="pl-1">Boil briskly for at least 1 minute.</li>
+<li class="pl-1">Store in a covered, rinsed container.</li>
+</ol>
+<div>
+<a class="inline-flex items-center gap-1 font-meta-caption text-meta-caption text-primary-container hover:underline active:opacity-75 transition-opacity" href="#">
+<span>Source · Medical Handbook</span>
+</a>
+</div>
+</div>
+<!-- User Message 2 -->
+<div class="flex justify-end pt-1">
+<div class="max-w-[82%] bg-primary-container text-on-primary px-4 py-3 rounded-[20px] rounded-br-[6px] font-body text-body" style="border-radius: 20px 20px 6px 20px;">
+          Also summarize the PDF I saved earlier.
+        </div>
+</div>
+<!-- Assistant Message 2 (Embedded miniature white file reference card + 2 concise sentences) -->
+<div class="space-y-3 pr-2">
+<!-- Miniature White File Reference Card -->
+<button class="w-full max-w-[260px] flex items-center gap-3 p-3 rounded-[14px] bg-surface border border-hairline-border ambient-shadow text-left hover:bg-surface-container-low active:scale-[0.99] transition-all duration-150">
+<div class="w-9 h-9 rounded-lg bg-files-tint flex items-center justify-center shrink-0 text-files-stroke">
+<span class="material-symbols-outlined text-[20px]" data-icon="description">description</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-category-label text-category-label text-primary-text truncate">Field_Manual.pdf</p>
+<p class="font-meta-caption text-meta-caption text-secondary-text">14 pages</p>
+</div>
+</button>
+<!-- 2 Concise Summary Sentences -->
+<p class="font-body text-body text-primary-text leading-[1.5]">Covers off-grid shelter placement, water sourcing, and basic first-aid steps for temperate climates.</p>
+</div>
+</main>
+<!-- Bottom Floating Stack: Composer Bar + Translucent Pill Tab Bar -->
+<div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 pointer-events-none">
+<!-- Floating Rounded Composer Bar -->
+<div class="px-margin pointer-events-auto pb-4">
+<form class="flex items-center gap-2 bg-surface border border-hairline-border ambient-shadow rounded-[28px] pl-2 pr-1.5 py-1.5" id="composer-form">
+<!-- Left "+" Attachment Icon -->
+<button aria-label="Attach file" class="w-9 h-9 flex items-center justify-center rounded-full text-secondary-text hover:bg-subtle-fill active:scale-95 transition-all duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="add">add</span>
+</button>
+<!-- Input Field -->
+<input autocomplete="off" class="flex-1 bg-transparent border-0 p-0 font-body text-body text-primary-text placeholder:text-tertiary-text focus:ring-0 focus:outline-none" id="composer-input" placeholder="Ask anything" type="text"/>
+<!-- Right Microphone Outline Icon -->
+<button aria-label="Voice input" class="w-9 h-9 flex items-center justify-center rounded-full text-secondary-text hover:bg-subtle-fill active:scale-95 transition-all duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="mic">mic</span>
+</button>
+<!-- Crisp Circular Send Button -->
+<button aria-label="Send message" class="w-9 h-9 flex items-center justify-center rounded-full bg-primary-container text-on-primary active:scale-95 transition-transform duration-150 shrink-0" type="submit">
+<span class="material-symbols-outlined text-[19px]" data-icon="arrow_upward">arrow_upward</span>
+</button>
+</form>
+</div>
+<!-- Subtle Floating Compact iOS Pill Tab Bar (BottomNavBar) -->
+<nav aria-label="Primary Navigation" class="px-margin pb-space-md pointer-events-auto">
+<div class="bg-translucent-chrome dark:bg-inverse-surface backdrop-blur-xl border border-hairline-border dark:border-outline-variant shadow-sm rounded-full p-1.5 flex justify-around items-center">
+<!-- Library (Inactive) -->
+<a class="flex flex-col items-center justify-center text-secondary-text dark:text-tertiary-text px-space-md py-space-xs rounded-full hover:bg-subtle-fill dark:hover:bg-surface-container-high active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[21px]" data-icon="apps">apps</span>
+<span class="font-meta-caption text-meta-caption mt-0.5">Library</span>
+</a>
+<!-- AI (Active) -->
+<a aria-current="page" class="flex flex-col items-center justify-center bg-accent-soft dark:bg-primary-container text-primary dark:text-on-primary-container rounded-full px-space-md py-space-xs active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[21px]" data-icon="auto_awesome" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-meta-caption text-meta-caption mt-0.5">AI</span>
+</a>
+<!-- Network (Inactive) -->
+<a class="flex flex-col items-center justify-center text-secondary-text dark:text-tertiary-text px-space-md py-space-xs rounded-full hover:bg-subtle-fill dark:hover:bg-surface-container-high active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[21px]" data-icon="hub">hub</span>
+<span class="font-meta-caption text-meta-caption mt-0.5">Network</span>
+</a>
+</div>
+</nav>
+</div>
+</div>
+<script>
+    // Subtle model selector dropdown toggle
+    const modelBtn = document.getElementById('model-selector-btn');
+    const modelDropdown = document.getElementById('model-dropdown');
+    const selectedModel = document.getElementById('selected-model');
+
+    modelBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      modelDropdown.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.model-option').forEach(option => {
+      option.addEventListener('click', () => {
+        selectedModel.textContent = option.dataset.model;
+        modelDropdown.classList.add('hidden');
+      });
+    });
+
+    document.addEventListener('click', () => {
+      modelDropdown.classList.add('hidden');
+    });
+
+    // Simple message append on submit
+    const composerForm = document.getElementById('composer-form');
+    const composerInput = document.getElementById('composer-input');
+    const chatContainer = document.getElementById('chat-container');
+
+    composerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = composerInput.value.trim();
+      if (!text) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex justify-end';
+      const bubble = document.createElement('div');
+      bubble.className = 'max-w-[82%] bg-primary-container text-on-primary px-4 py-3 rounded-[20px] rounded-br-[6px] font-body text-body';
+      bubble.textContent = text;
+      wrapper.appendChild(bubble);
+
+      chatContainer.appendChild(wrapper);
+      composerInput.value = '';
+      chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+    });
+  </script>
+</body></html>

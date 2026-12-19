@@ -6,9 +6,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import io.github.aniketsinghwork.drakdu.platform.AndroidBackInterceptor
 import io.github.aniketsinghwork.drakdu.AndroidDeviceProbe
 import io.github.aniketsinghwork.drakdu.AndroidPdfEngine
 import io.github.aniketsinghwork.drakdu.AndroidScratchStorage
@@ -35,10 +37,41 @@ import kotlin.coroutines.resume
 class MainActivity : ComponentActivity() {
 
     private var pendingPick: CancellableContinuation<List<PickedFile>>? = null
+    private var pendingPackPick: CancellableContinuation<PickedFile?>? = null
+    private var pendingAnyPick: CancellableContinuation<PickedFile?>? = null
+    private var pendingImagePick: CancellableContinuation<List<PickedFile>>? = null
     private var pendingSaveSingle: Pair<PdfOutputFile, CancellableContinuation<SaveResult>>? = null
     private var pendingSaveTree: Pair<List<PdfOutputFile>, CancellableContinuation<SaveResult>>? = null
 
     private val incomingFlow = MutableStateFlow<List<PickedFile>>(emptyList())
+
+    private val pickPackLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val cont = pendingPackPick.also { pendingPackPick = null } ?: return@registerForActivityResult
+        cont.resume(uri?.let { AndroidDeviceProbe.resolvePickedFile(this, it) })
+    }
+
+    private val pickAnyLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val cont = pendingAnyPick.also { pendingAnyPick = null } ?: return@registerForActivityResult
+        cont.resume(uri?.let { AndroidDeviceProbe.resolvePickedFile(this, it) })
+    }
+
+    private val pickImagesSingleLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val cont = pendingImagePick.also { pendingImagePick = null } ?: return@registerForActivityResult
+        cont.resume(if (uri == null) emptyList() else listOf(AndroidDeviceProbe.resolvePickedFile(this, uri)))
+    }
+
+    private val pickImagesMultiLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        val cont = pendingImagePick.also { pendingImagePick = null } ?: return@registerForActivityResult
+        cont.resume(uris.map { AndroidDeviceProbe.resolvePickedFile(this, it) })
+    }
 
     private val pickSingleLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -117,6 +150,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    val consumed = AndroidBackInterceptor.activeHandler?.invoke() ?: false
+                    if (!consumed) {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            },
+        )
         handleIncomingIntent(intent)
 
         val bridge = object : PlatformBridge {
@@ -146,6 +192,98 @@ class MainActivity : ComponentActivity() {
                         }
                         cont.invokeOnCancellation { pendingPick = null }
                     }
+                }
+
+            override suspend fun pickPackFile(): PickedFile? =
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine { cont ->
+                        pendingPackPick = cont
+                        pickPackLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*"))
+                        cont.invokeOnCancellation { pendingPackPick = null }
+                    }
+                }
+
+            override suspend fun readSmallTextFile(file: PickedFile, maxBytes: Int): String? =
+                withContext(Dispatchers.IO) {
+                    if (file.sizeBytes > maxBytes.toLong()) return@withContext null
+                    runCatching {
+                        val uri = Uri.parse(file.uriOrPath)
+                        contentResolver.openInputStream(uri)?.use { stream ->
+                            val buf = java.io.ByteArrayOutputStream()
+                            val chunk = ByteArray(8192)
+                            var total = 0
+                            while (true) {
+                                val read = stream.read(chunk)
+                                if (read <= 0) break
+                                total += read
+                                if (total > maxBytes) return@use null
+                                buf.write(chunk, 0, read)
+                            }
+                            buf.toString(Charsets.UTF_8.name())
+                        }
+                    }.getOrNull()
+                }
+
+            override suspend fun pickAnyFile(): PickedFile? =
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine { cont ->
+                        pendingAnyPick = cont
+                        pickAnyLauncher.launch(arrayOf("*/*"))
+                        cont.invokeOnCancellation { pendingAnyPick = null }
+                    }
+                }
+
+            override suspend fun pickImageFiles(allowMultiple: Boolean): List<PickedFile> =
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine { cont ->
+                        pendingImagePick = cont
+                        if (allowMultiple) {
+                            pickImagesMultiLauncher.launch(arrayOf("image/*"))
+                        } else {
+                            pickImagesSingleLauncher.launch(arrayOf("image/*"))
+                        }
+                        cont.invokeOnCancellation { pendingImagePick = null }
+                    }
+                }
+
+            override suspend fun readFileBytes(file: PickedFile, maxBytes: Int): ByteArray? =
+                withContext(Dispatchers.IO) {
+                    if (file.sizeBytes > maxBytes.toLong()) return@withContext null
+                    runCatching {
+                        val uri = Uri.parse(file.uriOrPath)
+                        val stream = if (uri.scheme == "file" && uri.path != null) {
+                            File(uri.path!!).inputStream()
+                        } else {
+                            contentResolver.openInputStream(uri)
+                        }
+                        stream?.use { input ->
+                            val buf = java.io.ByteArrayOutputStream()
+                            val chunk = ByteArray(16 * 1024)
+                            var total = 0
+                            while (true) {
+                                val read = input.read(chunk)
+                                if (read <= 0) break
+                                total += read
+                                if (total > maxBytes) return@use null
+                                buf.write(chunk, 0, read)
+                            }
+                            buf.toByteArray()
+                        }
+                    }.getOrNull()
+                }
+
+            override suspend fun openExternalFile(file: PickedFile, mimeType: String): Boolean =
+                withContext(Dispatchers.Main) {
+                    runCatching {
+                        val uri = Uri.parse(file.uriOrPath)
+                        if (uri.scheme != "content") return@runCatching false
+                        val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, mimeType)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(viewIntent)
+                        true
+                    }.getOrDefault(false)
                 }
 
             override suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult =

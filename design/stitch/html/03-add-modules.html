@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Add Modules — Drakdu</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "files-tint": "#E8EBF4",
+            "on-background": "#191c1d",
+            "outline-variant": "#bfc8ca",
+            "surface-tint": "#2a6671",
+            "ai-tint": "#E4ECEB",
+            "on-primary-fixed": "#001f24",
+            "tertiary-text": "#8B9CA2",
+            "secondary-text": "#5C6F76",
+            "utilities-stroke": "#6C5A41",
+            "translucent-chrome": "rgba(248, 250, 251, 0.82)",
+            "subtle-fill": "#E8EEF0",
+            "primary-fixed-dim": "#96d0db",
+            "primary-container": "#1a5a64",
+            "canvas": "#F2F5F6",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-container": "#734821",
+            "accent-soft": "#E3EFF1",
+            "surface-dim": "#d9dadb",
+            "surface-container-highest": "#e1e3e3",
+            "primary": "#00424b",
+            "surface": "#FFFFFF",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#191c1d",
+            "secondary-container": "#cfe3eb",
+            "on-secondary-fixed-variant": "#374a50",
+            "on-tertiary-container": "#f5b988",
+            "tertiary-fixed-dim": "#f6ba8a",
+            "secondary": "#4e6168",
+            "tertiary": "#58320c",
+            "on-tertiary-fixed-variant": "#663d17",
+            "knowledge-stroke": "#265371",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#40484a",
+            "surface-container": "#edeeee",
+            "error": "#ba1a1a",
+            "knowledge-tint": "#E3ECF2",
+            "survival-stroke": "#7B423D",
+            "on-secondary-fixed": "#0b1e24",
+            "on-error-container": "#93000a",
+            "background": "#f8f9fa",
+            "on-secondary-container": "#53666c",
+            "utilities-tint": "#F0ECE6",
+            "surface-variant": "#e1e3e3",
+            "survival-tint": "#F2E7E5",
+            "primary-text": "#111E22",
+            "surface-container-high": "#e7e8e9",
+            "secondary-fixed-dim": "#b6cad2",
+            "on-secondary": "#ffffff",
+            "hairline-border": "rgba(18, 35, 40, 0.08)",
+            "outline": "#70797a",
+            "primary-fixed": "#b1ecf8",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#2e3131",
+            "network-tint": "#E2EFEA",
+            "secondary-fixed": "#d2e6ee",
+            "inverse-on-surface": "#eff1f1",
+            "on-tertiary-fixed": "#2e1500",
+            "on-primary-container": "#95cfdb",
+            "tertiary-fixed": "#ffdcc2",
+            "surface-container-low": "#f2f4f4",
+            "surface-bright": "#f8f9fa",
+            "network-stroke": "#22614B",
+            "files-stroke": "#3C4B74",
+            "on-error": "#ffffff",
+            "on-primary-fixed-variant": "#054e58",
+            "inverse-primary": "#96d0db"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "24px",
+            "space-xl": "32px",
+            "space-xs": "4px",
+            "gutter": "12px",
+            "space-sm": "8px",
+            "space-md": "16px",
+            "margin": "20px"
+          },
+          "fontFamily": {
+            "row-title": [
+              "Plus Jakarta Sans"
+            ],
+            "meta-caption": [
+              "Plus Jakarta Sans"
+            ],
+            "category-label": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg-mobile": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "body": [
+              "Plus Jakarta Sans"
+            ],
+            "modal-title": [
+              "Plus Jakarta Sans"
+            ]
+          },
+          "fontSize": {
+            "row-title": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "500"
+              }
+            ],
+            "meta-caption": [
+              "13px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "400"
+              }
+            ],
+            "category-label": [
+              "13px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.03em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-lg": [
+              "34px",
+              {
+                "lineHeight": "38px",
+                "letterSpacing": "-0.03em",
+                "fontWeight": "700"
+              }
+            ],
+            "body": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "modal-title": [
+              "20px",
+              {
+                "lineHeight": "24px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface-dim min-h-screen flex items-center justify-center antialiased selection:bg-accent-soft selection:text-primary">
+<!-- iPhone 16 Pro Viewport Frame (390x844) -->
+<div class="relative w-[390px] h-[844px] overflow-hidden flex flex-col" style="background: linear-gradient(180deg, rgba(45, 58, 63, 0.28) 0%, rgba(45, 58, 63, 0.16) 100%);">
+<!-- Minimal iOS Status Bar + Recessed Backdrop Rim -->
+<div class="relative w-full pt-3 pb-2 px-7 flex items-center justify-between z-10 text-primary-text">
+<span class="font-category-label text-category-label tracking-tight">9:41</span>
+<!-- Dynamic Island -->
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- Subtle Recessed Background Sheet Rim -->
+<div class="mx-4 h-2.5 bg-surface/20 rounded-t-[20px] -mb-1.5"></div>
+<!-- Native iOS Modal Presentation Sheet -->
+<main class="relative flex-1 w-full bg-canvas rounded-t-[28px] flex flex-col overflow-hidden shadow-[0_-4px_24px_rgba(18,35,40,0.12)]">
+<!-- Tiny iOS Grabber Handle -->
+<div class="w-full flex justify-center pt-2.5 pb-1">
+<div class="w-9 h-1 rounded-full bg-outline-variant/70"></div>
+</div>
+<!-- Clean Modal Header -->
+<header class="relative flex items-center justify-center px-margin pt-2 pb-3">
+<h1 class="font-modal-title text-[17px] leading-[22px] font-semibold tracking-[-0.01em] text-primary-text">Add Modules</h1>
+<button aria-label="Close" class="absolute right-margin w-8 h-8 rounded-full bg-subtle-fill flex items-center justify-center text-secondary-text active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</header>
+<!-- Minimal iOS Search Pill -->
+<div class="px-margin pb-3">
+<div class="relative flex items-center w-full h-10 bg-subtle-fill rounded-full px-3.5">
+<span class="material-symbols-outlined text-[19px] text-tertiary-text mr-2">search</span>
+<input class="w-full bg-transparent border-0 p-0 font-body text-body text-primary-text placeholder:text-tertiary-text focus:ring-0" id="moduleSearch" placeholder="Search modules" type="text"/>
+</div>
+</div>
+<!-- Sleek Horizontal iOS Segmented Pill Selector -->
+<div class="px-margin pb-4">
+<div class="flex items-center bg-subtle-fill p-1 rounded-full gap-0.5 overflow-x-auto no-scrollbar" id="categoryTabs">
+<button class="seg-btn flex-1 py-1.5 px-3 rounded-full bg-surface text-primary-text font-category-label text-category-label shadow-[0_1px_4px_rgba(18,35,40,0.06)] whitespace-nowrap transition-all duration-150" data-category="all" type="button">All</button>
+<button class="seg-btn flex-1 py-1.5 px-3 rounded-full text-secondary-text font-category-label text-category-label whitespace-nowrap transition-all duration-150" data-category="knowledge" type="button">Knowledge</button>
+<button class="seg-btn flex-1 py-1.5 px-3 rounded-full text-secondary-text font-category-label text-category-label whitespace-nowrap transition-all duration-150" data-category="ai" type="button">AI</button>
+<button class="seg-btn flex-1 py-1.5 px-3 rounded-full text-secondary-text font-category-label text-category-label whitespace-nowrap transition-all duration-150" data-category="tools" type="button">Tools</button>
+<button class="seg-btn flex-1 py-1.5 px-3 rounded-full text-secondary-text font-category-label text-category-label whitespace-nowrap transition-all duration-150" data-category="network" type="button">Network</button>
+</div>
+</div>
+<!-- Scrollable Content Area -->
+<div class="flex-1 overflow-y-auto no-scrollbar px-margin pb-6 space-y-4">
+<!-- Group 1: Grouped Inset White Card List -->
+<section class="bg-surface rounded-[18px] border border-hairline-border shadow-[0_2px_12px_rgba(18,35,40,0.04)] overflow-hidden">
+<div class="divide-y divide-hairline-border" id="moduleList">
+<!-- Row 1: English Wikipedia -->
+<div class="module-row flex items-center justify-between px-3.5 py-3 min-h-[64px]" data-category="knowledge" data-name="english wikipedia encyclopedia">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-knowledge-tint flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px] text-knowledge-stroke">menu_book</span>
+</div>
+<div class="min-w-0">
+<div class="font-row-title text-row-title text-primary-text truncate">English Wikipedia</div>
+<div class="font-meta-caption text-meta-caption text-secondary-text truncate">Encyclopedia · 14.2 GB</div>
+</div>
+</div>
+<button class="get-btn shrink-0 ml-3 px-4 py-1.5 rounded-full bg-accent-soft text-primary-container font-category-label text-category-label active:scale-95 transition-transform duration-150" type="button">Get</button>
+</div>
+<!-- Row 2: Offline World Maps -->
+<div class="module-row flex items-center justify-between px-3.5 py-3 min-h-[64px]" data-category="knowledge" data-name="offline world maps vector topo">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-knowledge-tint flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px] text-knowledge-stroke">map</span>
+</div>
+<div class="min-w-0">
+<div class="font-row-title text-row-title text-primary-text truncate">Offline World Maps</div>
+<div class="font-meta-caption text-meta-caption text-secondary-text truncate">Vector topo · 3.8 GB</div>
+</div>
+</div>
+<button class="get-btn shrink-0 ml-3 px-4 py-1.5 rounded-full bg-accent-soft text-primary-container font-category-label text-category-label active:scale-95 transition-transform duration-150" type="button">Get</button>
+</div>
+<!-- Row 3: Medical Handbook -->
+<div class="module-row flex items-center justify-between px-3.5 py-3 min-h-[64px]" data-category="knowledge" data-name="medical handbook first aid care">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-survival-tint flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px] text-survival-stroke">medical_services</span>
+</div>
+<div class="min-w-0">
+<div class="font-row-title text-row-title text-primary-text truncate">Medical Handbook</div>
+<div class="font-meta-caption text-meta-caption text-secondary-text truncate">First aid &amp; care · 420 MB</div>
+</div>
+</div>
+<div aria-label="Installed" class="shrink-0 ml-3 w-8 h-8 flex items-center justify-center text-secondary-text">
+<span class="material-symbols-outlined text-[22px]">check_circle</span>
+</div>
+</div>
+<!-- Row 4: Local Assistant 4B -->
+<div class="module-row flex items-center justify-between px-3.5 py-3 min-h-[64px]" data-category="ai" data-name="local assistant 4b on-device chat">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-ai-tint flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px] text-primary">auto_awesome</span>
+</div>
+<div class="min-w-0">
+<div class="font-row-title text-row-title text-primary-text truncate">Local Assistant 4B</div>
+<div class="font-meta-caption text-meta-caption text-secondary-text truncate">On-device chat · 2.6 GB</div>
+</div>
+</div>
+<button class="get-btn shrink-0 ml-3 px-4 py-1.5 rounded-full bg-accent-soft text-primary-container font-category-label text-category-label active:scale-95 transition-transform duration-150" type="button">Get</button>
+</div>
+<!-- Row 5: Whisper Voice -->
+<div class="module-row flex items-center justify-between px-3.5 py-3 min-h-[64px]" data-category="ai" data-name="whisper voice speech to text">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-ai-tint flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px] text-primary">graphic_eq</span>
+</div>
+<div class="min-w-0">
+<div class="font-row-title text-row-title text-primary-text truncate">Whisper Voice</div>
+<div class="font-meta-caption text-meta-caption text-secondary-text truncate">Speech to text · 540 MB</div>
+</div>
+</div>
+<button class="get-btn shrink-0 ml-3 px-4 py-1.5 rounded-full bg-accent-soft text-primary-container font-category-label text-category-label active:scale-95 transition-transform duration-150" type="button">Get</button>
+</div>
+<!-- Row 6: Mesh Relay Pack -->
+<div class="module-row flex items-center justify-between px-3.5 py-3 min-h-[64px]" data-category="network" data-name="mesh relay pack offline routing">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-network-tint flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px] text-network-stroke">hub</span>
+</div>
+<div class="min-w-0">
+<div class="font-row-title text-row-title text-primary-text truncate">Mesh Relay Pack</div>
+<div class="font-meta-caption text-meta-caption text-secondary-text truncate">Offline routing · 18 MB</div>
+</div>
+</div>
+<div aria-label="Installed" class="shrink-0 ml-3 w-8 h-8 flex items-center justify-center text-secondary-text">
+<span class="material-symbols-outlined text-[22px]">check_circle</span>
+</div>
+</div>
+<!-- Row 7: OCR Languages -->
+<div class="module-row flex items-center justify-between px-3.5 py-3 min-h-[64px]" data-category="tools" data-name="ocr languages scan read text">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-utilities-tint flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px] text-utilities-stroke">document_scanner</span>
+</div>
+<div class="min-w-0">
+<div class="font-row-title text-row-title text-primary-text truncate">OCR Languages</div>
+<div class="font-meta-caption text-meta-caption text-secondary-text truncate">Scan &amp; read text · 310 MB</div>
+</div>
+</div>
+<button class="get-btn shrink-0 ml-3 px-4 py-1.5 rounded-full bg-accent-soft text-primary-container font-category-label text-category-label active:scale-95 transition-transform duration-150" type="button">Get</button>
+</div>
+</div>
+</section>
+<!-- Separate Bottom Inset Single-Row White Card -->
+<section class="bg-surface rounded-[18px] border border-hairline-border shadow-[0_2px_12px_rgba(18,35,40,0.04)] overflow-hidden">
+<button class="w-full flex items-center justify-between px-3.5 py-3.5 min-h-[52px] active:bg-subtle-fill transition-colors duration-150" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[21px] text-secondary-text">folder_zip</span>
+<span class="font-row-title text-row-title text-primary-text">Import .pack File</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-tertiary-text">chevron_right</span>
+</button>
+</section>
+</div>
+<!-- Quiet Storage Caption & Home Indicator -->
+<footer class="w-full pt-1 pb-2 flex flex-col items-center justify-center bg-canvas">
+<p class="font-meta-caption text-meta-caption text-tertiary-text mb-3">148 GB free</p>
+<div class="w-[134px] h-[5px] rounded-full bg-primary-text/80"></div>
+</footer>
+</main>
+</div>
+<script>
+    const tabs = document.querySelectorAll('.seg-btn');
+    const rows = document.querySelectorAll('.module-row');
+    const searchInput = document.getElementById('moduleSearch');
+    let activeCategory = 'all';
+
+    function filterModules() {
+      const query = searchInput.value.trim().toLowerCase();
+      rows.forEach(row => {
+        const cat = row.getAttribute('data-category');
+        const name = row.getAttribute('data-name');
+        const matchesCat = activeCategory === 'all' || cat === activeCategory;
+        const matchesSearch = !query || name.includes(query);
+        row.style.display = (matchesCat && matchesSearch) ? 'flex' : 'none';
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('bg-surface', 'text-primary-text', 'shadow-[0_1px_4px_rgba(18,35,40,0.06)]');
+          t.classList.add('text-secondary-text');
+        });
+        tab.classList.add('bg-surface', 'text-primary-text', 'shadow-[0_1px_4px_rgba(18,35,40,0.06)]');
+        tab.classList.remove('text-secondary-text');
+        activeCategory = tab.getAttribute('data-category');
+        filterModules();
+      });
+    });
+
+    searchInput.addEventListener('input', filterModules);
+
+    document.querySelectorAll('.get-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const check = document.createElement('div');
+        check.className = 'shrink-0 ml-3 w-8 h-8 flex items-center justify-center text-secondary-text';
+        check.setAttribute('aria-label', 'Installed');
+        check.innerHTML = '<span class="material-symbols-outlined text-[22px]">check_circle</span>';
+        btn.replaceWith(check);
+      });
+    });
+  </script>
+</body></html>
