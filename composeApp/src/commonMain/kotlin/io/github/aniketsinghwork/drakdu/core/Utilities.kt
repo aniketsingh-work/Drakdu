@@ -68,6 +68,122 @@ class NotesAndChecklistStore(
     }
 }
 
+// --- Markdown / TXT Export & Import for Notes & Checklist ---
+
+data class ImportedNotesBundle(
+    val notes: List<LocalNote>,
+    val checklist: List<ChecklistItem>,
+)
+
+object NotesMarkdownCodec {
+    fun export(notes: List<LocalNote>, checklist: List<ChecklistItem>): String = buildString {
+        append("# Drakdu Notes\n")
+        if (notes.isNotEmpty()) {
+            append("\n## Notes\n")
+            notes.forEach { note ->
+                val title = note.title.trim().ifBlank { "Untitled" }
+                append("\n### ").append(title).append('\n')
+                if (note.body.isNotBlank()) {
+                    append(note.body.trimEnd()).append('\n')
+                }
+            }
+        }
+        if (checklist.isNotEmpty()) {
+            append("\n## Checklist\n\n")
+            checklist.forEach { item ->
+                val mark = if (item.checked) "x" else " "
+                append("- [").append(mark).append("] ").append(item.label.trim()).append('\n')
+            }
+        }
+    }
+
+    fun import(raw: String, baseTimestamp: Long): ImportedNotesBundle {
+        val normalized = raw.replace("\r\n", "\n").replace("\r", "\n")
+        if (normalized.isBlank()) return ImportedNotesBundle(emptyList(), emptyList())
+
+        val notes = mutableListOf<LocalNote>()
+        val checklist = mutableListOf<ChecklistItem>()
+        var inChecklist = false
+        var currentNoteTitle: String? = null
+        val currentNoteBody = mutableListOf<String>()
+        var seq = 0
+
+        fun flushNote() {
+            val title = currentNoteTitle ?: return
+            val body = currentNoteBody.joinToString("\n").trim()
+            if (title.isNotBlank() || body.isNotBlank()) {
+                notes.add(
+                    LocalNote(
+                        id = "imp-note-$baseTimestamp-${seq++}",
+                        title = title.ifBlank { body.lineSequence().firstOrNull()?.take(48).orEmpty() },
+                        body = body,
+                        updatedAtEpochMillis = baseTimestamp + seq,
+                    ),
+                )
+            }
+            currentNoteTitle = null
+            currentNoteBody.clear()
+        }
+
+        val lines = normalized.lines()
+        val hasStructuredHeaders = lines.any { it.startsWith("### ") || it.startsWith("## ") || it.startsWith("- [") }
+        if (!hasStructuredHeaders) {
+            val trimmed = normalized.trim()
+            val firstLine = trimmed.lineSequence().firstOrNull().orEmpty().take(64)
+            return ImportedNotesBundle(
+                notes = listOf(
+                    LocalNote(
+                        id = "imp-note-$baseTimestamp-0",
+                        title = firstLine.ifBlank { "Imported note" },
+                        body = trimmed,
+                        updatedAtEpochMillis = baseTimestamp,
+                    ),
+                ),
+                checklist = emptyList(),
+            )
+        }
+
+        for (line in lines) {
+            val trimmed = line.trim()
+            when {
+                trimmed.equals("# Drakdu Notes", ignoreCase = true) -> Unit
+                trimmed.equals("## Checklist", ignoreCase = true) -> {
+                    flushNote()
+                    inChecklist = true
+                }
+                trimmed.equals("## Notes", ignoreCase = true) -> {
+                    flushNote()
+                    inChecklist = false
+                }
+                trimmed.startsWith("### ") -> {
+                    flushNote()
+                    inChecklist = false
+                    currentNoteTitle = trimmed.removePrefix("### ").trim()
+                }
+                inChecklist && (trimmed.startsWith("- [x] ", true) || trimmed.startsWith("- [ ] ")) -> {
+                    val checked = trimmed.startsWith("- [x] ", ignoreCase = true)
+                    val label = trimmed.substring(6).trim()
+                    if (label.isNotBlank()) {
+                        checklist.add(ChecklistItem("imp-chk-$baseTimestamp-${seq++}", label, checked))
+                    }
+                }
+                currentNoteTitle == null && (trimmed.startsWith("- [x] ", true) || trimmed.startsWith("- [ ] ")) -> {
+                    val checked = trimmed.startsWith("- [x] ", ignoreCase = true)
+                    val label = trimmed.substring(6).trim()
+                    if (label.isNotBlank()) {
+                        checklist.add(ChecklistItem("imp-chk-$baseTimestamp-${seq++}", label, checked))
+                    }
+                }
+                currentNoteTitle != null -> {
+                    currentNoteBody.add(line)
+                }
+            }
+        }
+        flushNote()
+        return ImportedNotesBundle(notes, checklist)
+    }
+}
+
 // --- Offline Unit Converter ---
 
 enum class UnitCategory {
@@ -76,6 +192,9 @@ enum class UnitCategory {
     TEMPERATURE,
     VOLUME,
     SPEED,
+    DATA_SIZE,
+    TIME,
+    AREA,
 }
 
 data class UnitDef(
@@ -116,6 +235,34 @@ object UnitConverter {
             UnitDef("mph", "mph", 0.44704),
             UnitDef("ms", "m/s", 1.0),
             UnitDef("kn", "knots", 0.5144444444),
+        ),
+        UnitCategory.DATA_SIZE to listOf(
+            UnitDef("b", "B", 1.0),
+            UnitDef("kb", "KB", 1000.0),
+            UnitDef("mb", "MB", 1_000_000.0),
+            UnitDef("gb", "GB", 1_000_000_000.0),
+            UnitDef("tb", "TB", 1_000_000_000_000.0),
+            UnitDef("kib", "KiB", 1024.0),
+            UnitDef("mib", "MiB", 1024.0 * 1024.0),
+            UnitDef("gib", "GiB", 1024.0 * 1024.0 * 1024.0),
+        ),
+        UnitCategory.TIME to listOf(
+            UnitDef("ms", "ms", 0.001),
+            UnitDef("s", "sec", 1.0),
+            UnitDef("min", "min", 60.0),
+            UnitDef("hr", "hr", 3600.0),
+            UnitDef("day", "day", 86400.0),
+            UnitDef("wk", "week", 604800.0),
+        ),
+        UnitCategory.AREA to listOf(
+            UnitDef("mm2", "mm²", 1e-6),
+            UnitDef("cm2", "cm²", 1e-4),
+            UnitDef("m2", "m²", 1.0),
+            UnitDef("km2", "km²", 1_000_000.0),
+            UnitDef("in2", "in²", 0.00064516),
+            UnitDef("ft2", "ft²", 0.09290304),
+            UnitDef("acre", "acre", 4046.8564224),
+            UnitDef("ha", "ha", 10_000.0),
         ),
     )
 

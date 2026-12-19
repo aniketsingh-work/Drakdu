@@ -43,6 +43,11 @@ class TextUtilitiesTest {
     fun generatesPasswordAndEvaluatesCalculator() {
         val pw = TextUtilities.generatePassword(20, includeNumbers = true, includeSymbols = true, random = Random(42))
         assertEquals(20, pw.length)
+        val csprngA = TextUtilities.generatePassword(24, includeNumbers = true, includeSymbols = true)
+        val csprngB = TextUtilities.generatePassword(24, includeNumbers = true, includeSymbols = true)
+        assertEquals(24, csprngA.length)
+        assertEquals(24, csprngB.length)
+        assertTrue(csprngA != csprngB)
 
         assertTrue(abs((SimpleCalculator.evaluate("(2+3)×4−6÷2") ?: 0.0) - 17.0) < 1e-6)
         assertNotNull(SimpleCalculator.evaluate("12.5*2"))

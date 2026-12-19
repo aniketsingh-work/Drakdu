@@ -19,6 +19,9 @@ import io.github.aniketsinghwork.drakdu.resources.error_wrong_password
 import io.github.aniketsinghwork.drakdu.resources.label_encrypted
 import io.github.aniketsinghwork.drakdu.resources.label_pages_count
 import io.github.aniketsinghwork.drakdu.resources.label_single_page
+import io.github.aniketsinghwork.drakdu.resources.notice_notes_import_empty
+import io.github.aniketsinghwork.drakdu.resources.notice_notes_imported
+import io.github.aniketsinghwork.drakdu.resources.notice_utility_saved
 import io.github.aniketsinghwork.drakdu.resources.security_password_mismatch
 import io.github.aniketsinghwork.drakdu.resources.settings_cache_cleared
 import io.github.aniketsinghwork.drakdu.ui.state.UiMessage
@@ -44,6 +47,9 @@ fun UiMessage.localizedText(): String = when (this) {
     UiMessage.PlatformIosPending -> stringResource(Res.string.error_platform_ios)
     UiMessage.CacheCleared -> stringResource(Res.string.settings_cache_cleared)
     is UiMessage.IncomingShared -> stringResource(Res.string.error_incoming_shared, count)
+    is UiMessage.UtilitySaved -> stringResource(Res.string.notice_utility_saved, fileName)
+    is UiMessage.NotesImported -> stringResource(Res.string.notice_notes_imported, noteCount, checklistCount)
+    UiMessage.NotesImportEmpty -> stringResource(Res.string.notice_notes_import_empty)
 }
 
 @Composable

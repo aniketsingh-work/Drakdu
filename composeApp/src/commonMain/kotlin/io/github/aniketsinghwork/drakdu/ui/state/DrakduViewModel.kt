@@ -8,8 +8,11 @@ import io.github.aniketsinghwork.drakdu.core.DeviceTierClassifier
 import io.github.aniketsinghwork.drakdu.core.DiskPreflight
 import io.github.aniketsinghwork.drakdu.core.DrakduException
 import io.github.aniketsinghwork.drakdu.core.DrawerCategory
+import io.github.aniketsinghwork.drakdu.core.EmergencyCardContent
+import io.github.aniketsinghwork.drakdu.core.EmergencyCardSection
 import io.github.aniketsinghwork.drakdu.core.HistoryEntry
 import io.github.aniketsinghwork.drakdu.core.HistoryStore
+import io.github.aniketsinghwork.drakdu.core.ImagePdfFit
 import io.github.aniketsinghwork.drakdu.core.InstalledPackRecord
 import io.github.aniketsinghwork.drakdu.core.JobQueue
 import io.github.aniketsinghwork.drakdu.core.JobQueueState
@@ -18,20 +21,33 @@ import io.github.aniketsinghwork.drakdu.core.KnowledgeLibrary
 import io.github.aniketsinghwork.drakdu.core.LocalNote
 import io.github.aniketsinghwork.drakdu.core.ModuleFilter
 import io.github.aniketsinghwork.drakdu.core.NotesAndChecklistStore
+import io.github.aniketsinghwork.drakdu.core.NotesMarkdownCodec
 import io.github.aniketsinghwork.drakdu.core.PackImportResult
 import io.github.aniketsinghwork.drakdu.core.PackManager
+import io.github.aniketsinghwork.drakdu.core.PageEdit
+import io.github.aniketsinghwork.drakdu.core.PageNumberFormat
+import io.github.aniketsinghwork.drakdu.core.PageNumberOptions
+import io.github.aniketsinghwork.drakdu.core.PageNumberPosition
 import io.github.aniketsinghwork.drakdu.core.PasswordChars
 import io.github.aniketsinghwork.drakdu.core.PdfInspectInfo
 import io.github.aniketsinghwork.drakdu.core.PdfOperationResult
+import io.github.aniketsinghwork.drakdu.core.PhotoCompressOptions
+import io.github.aniketsinghwork.drakdu.core.PhotoOutputFormat
+import io.github.aniketsinghwork.drakdu.core.PhotoResizePreset
 import io.github.aniketsinghwork.drakdu.core.PickedFile
 import io.github.aniketsinghwork.drakdu.core.PreflightResult
+import io.github.aniketsinghwork.drakdu.core.QrEncoder
+import io.github.aniketsinghwork.drakdu.core.RedactionRect
 import io.github.aniketsinghwork.drakdu.core.Sha256
 import io.github.aniketsinghwork.drakdu.core.SharpCompressPreset
 import io.github.aniketsinghwork.drakdu.core.SplitMode
 import io.github.aniketsinghwork.drakdu.core.SplitOptions
 import io.github.aniketsinghwork.drakdu.core.ThemeMode
+import io.github.aniketsinghwork.drakdu.core.UnitCategory
+import io.github.aniketsinghwork.drakdu.core.WatermarkOptions
 import io.github.aniketsinghwork.drakdu.platform.PlatformBridge
 import io.github.aniketsinghwork.drakdu.platform.SaveResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,6 +68,7 @@ enum class DrakduScreen {
     CALCULATOR,
     QR_TOOL,
     FILE_TOOLS,
+    PHOTO_COMPRESS,
     MERGE,
     SPLIT,
     COMPRESS,
@@ -63,6 +80,12 @@ enum class PdfStudioTab {
     COMPRESS,
     SPLIT,
     MERGE,
+    ORGANIZE,
+    FROM_IMAGES,
+    WATERMARK,
+    PAGE_NUMBERS,
+    REDACT,
+    DOCX_TO_PDF,
     ROTATE,
     SECURITY,
     TEXT,
@@ -97,6 +120,9 @@ sealed interface UiMessage {
     data object PlatformIosPending : UiMessage
     data object CacheCleared : UiMessage
     data class IncomingShared(val count: Int) : UiMessage
+    data class UtilitySaved(val fileName: String) : UiMessage
+    data class NotesImported(val noteCount: Int, val checklistCount: Int) : UiMessage
+    data object NotesImportEmpty : UiMessage
 }
 
 data class DrakduUiState(
@@ -129,6 +155,24 @@ data class DrakduUiState(
     val pdfViewerPageIndex: Int = 0,
     val pdfViewerPageBytes: ByteArray? = null,
     val pdfRotateDegrees: Int = 90,
+    val organizerEdits: List<PageEdit> = emptyList(),
+    val imagesToPdfFiles: List<PickedFile> = emptyList(),
+    val imagesToPdfFit: ImagePdfFit = ImagePdfFit.FIT_A4,
+    val photoFile: PickedFile? = null,
+    val photoFormat: PhotoOutputFormat = PhotoOutputFormat.JPEG,
+    val photoPreset: PhotoResizePreset = PhotoResizePreset.ORIGINAL,
+    val photoCustomWidthText: String = "800",
+    val photoCustomHeightText: String = "800",
+    val photoTargetKbText: String = "",
+    val docxFile: PickedFile? = null,
+    val watermarkText: String = "",
+    val watermarkRangeText: String = "",
+    val pageNumPosition: PageNumberPosition = PageNumberPosition.BOTTOM_CENTER,
+    val pageNumFormat: PageNumberFormat = PageNumberFormat.PAGE_X_OF_N,
+    val pageNumSkipFirst: Boolean = false,
+    val redactions: List<RedactionRect> = emptyList(),
+    val selectedUnitCategory: UnitCategory = UnitCategory.LENGTH,
+    val searchFocusSignal: Int = 0,
     val extractedPdfText: String? = null,
     val extractedPdfBusy: Boolean = false,
     val openCategory: DrawerCategory? = null,
@@ -164,7 +208,8 @@ class DrakduViewModel(
     private val scope: CoroutineScope,
 ) {
     private val historyStore = HistoryStore(bridge.preferences)
-    private val packManager = PackManager(bridge.preferences)
+    private val packManager = bridge.packBlobStore?.let { PackManager(bridge.preferences, it) }
+        ?: PackManager(bridge.preferences)
     private val notesStore = NotesAndChecklistStore(bridge.preferences)
     val jobQueue = JobQueue(
         scratchStorage = bridge.scratchStorage,
@@ -203,6 +248,22 @@ class DrakduViewModel(
                 if (incoming.isNotEmpty()) {
                     bridge.consumeIncomingFiles()
                     handleIncomingFiles(incoming)
+                }
+            }
+        }
+        // Observe Ctrl+K / Cmd+K global search shortcut from Desktop window.
+        scope.launch {
+            bridge.searchShortcutSignal.collect { signal ->
+                if (signal > 0) {
+                    _state.update { cur ->
+                        cur.copy(
+                            screen = DrakduScreen.HOME,
+                            openCategory = null,
+                            showAddModules = false,
+                            pdfViewerOpen = false,
+                            searchFocusSignal = signal,
+                        )
+                    }
                 }
             }
         }
@@ -314,7 +375,12 @@ class DrakduViewModel(
     }
 
     private fun loadPdfThumbnails(file: PickedFile, pageCount: Int) {
-        val count = pageCount.coerceIn(0, 8)
+        val cap = when (_state.value.deviceTier) {
+            DeviceTier.LITE -> 10
+            DeviceTier.BALANCED -> 18
+            DeviceTier.PRO -> 30
+        }
+        val count = pageCount.coerceIn(0, cap)
         if (count == 0) return
         scope.launch {
             val dir = bridge.scratchStorage.createWorkDir("thumbs")
@@ -389,6 +455,265 @@ class DrakduViewModel(
         ) { jobId, workDir, outputDir, onProgress ->
             bridge.pdfEngine.exportImages(file, jobId, workDir, outputDir, _state.value.deviceTier, pw, onProgress)
         }
+    }
+
+    // --- Quick Wins: Images -> PDF ---
+
+    fun pickImagesForPdf() {
+        scope.launch {
+            val picked = bridge.pickImageFiles(allowMultiple = true)
+            if (picked.isNotEmpty()) {
+                _state.update { cur ->
+                    val combined = (cur.imagesToPdfFiles + picked).distinctBy { it.uriOrPath }
+                    cur.copy(
+                        imagesToPdfFiles = combined,
+                        freeStorageBytes = bridge.freeStorageBytes(),
+                        error = null,
+                    )
+                }
+            }
+        }
+    }
+
+    fun moveImageForPdf(index: Int, delta: Int) {
+        _state.update { cur ->
+            val list = cur.imagesToPdfFiles.toMutableList()
+            val target = index + delta
+            if (index !in list.indices || target !in list.indices) return@update cur
+            val item = list.removeAt(index)
+            list.add(target, item)
+            cur.copy(imagesToPdfFiles = list)
+        }
+    }
+
+    fun removeImageForPdf(id: String) {
+        _state.update { cur -> cur.copy(imagesToPdfFiles = cur.imagesToPdfFiles.filterNot { it.id == id }) }
+    }
+
+    fun setImagesToPdfFit(fit: ImagePdfFit) {
+        _state.update { it.copy(imagesToPdfFit = fit) }
+    }
+
+    fun runImagesToPdf() {
+        val imgs = _state.value.imagesToPdfFiles
+        if (imgs.isEmpty()) return
+        val fit = _state.value.imagesToPdfFit
+        executeJob(
+            toolId = TOOL_IMAGES_TO_PDF,
+            inputSizes = imgs.map { it.sizeBytes },
+        ) { jobId, workDir, outputDir, onProgress ->
+            bridge.pdfEngine.imagesToPdf(imgs, fit, jobId, workDir, outputDir, _state.value.deviceTier, onProgress)
+        }
+    }
+
+    // --- Quick Wins: Per-Page PDF Organizer ---
+
+    fun moveOrganizerPage(index: Int, delta: Int) {
+        _state.update { cur ->
+            val list = cur.organizerEdits.toMutableList()
+            val target = index + delta
+            if (index !in list.indices || target !in list.indices) return@update cur
+            val item = list.removeAt(index)
+            list.add(target, item)
+            cur.copy(organizerEdits = list)
+        }
+    }
+
+    fun rotateOrganizerPage(index: Int, deltaDegrees: Int = 90) {
+        _state.update { cur ->
+            val list = cur.organizerEdits.toMutableList()
+            if (index !in list.indices) return@update cur
+            val item = list[index]
+            val nextRot = ((item.rotationDeltaDegrees + deltaDegrees) % 360 + 360) % 360
+            list[index] = item.copy(rotationDeltaDegrees = nextRot)
+            cur.copy(organizerEdits = list)
+        }
+    }
+
+    fun deleteOrganizerPage(index: Int) {
+        _state.update { cur ->
+            if (cur.organizerEdits.size <= 1 || index !in cur.organizerEdits.indices) return@update cur
+            val list = cur.organizerEdits.toMutableList()
+            list.removeAt(index)
+            cur.copy(organizerEdits = list)
+        }
+    }
+
+    fun restoreOrganizerPages() {
+        val count = _state.value.singleInspect?.pageCount ?: 0
+        if (count <= 0) return
+        _state.update { it.copy(organizerEdits = (0 until count).map { idx -> PageEdit(idx, 0) }) }
+    }
+
+    fun runOrganizePages(passwordInput: String, onClearPassword: () -> Unit) {
+        val file = _state.value.singleFile ?: return
+        val edits = _state.value.organizerEdits
+        if (edits.isEmpty()) return
+        val pw = if (passwordInput.isNotEmpty()) PasswordChars.from(passwordInput) else null
+        onClearPassword()
+        executeJob(
+            toolId = TOOL_ORGANIZE,
+            inputSizes = listOf(file.sizeBytes),
+            wipeAfter = listOfNotNull(pw),
+        ) { jobId, workDir, outputDir, onProgress ->
+            bridge.pdfEngine.organizePages(file, edits, jobId, workDir, outputDir, pw, onProgress)
+        }
+    }
+
+    // --- Quick Wins: QR PNG Export, Notes .md Export/Import, Emergency Card PDF, Unit Category ---
+
+    fun openConverter(category: UnitCategory = UnitCategory.LENGTH) {
+        _state.update { it.copy(selectedUnitCategory = category) }
+        navigate(DrakduScreen.CONVERTER)
+    }
+
+    fun setSelectedUnitCategory(category: UnitCategory) {
+        _state.update { it.copy(selectedUnitCategory = category) }
+    }
+
+    fun saveQrPng(matrix: QrEncoder.QrMatrix, nameHint: String = "drakdu_qr"): Unit {
+        scope.launch {
+            val safe = HistoryStore.sanitizeFileName(nameHint)
+                .replace(Regex("[^a-zA-Z0-9_-]"), "_")
+                .ifBlank { "drakdu_qr" }
+                .take(36)
+            val fileName = "${safe}.png"
+            val bytes = QrEncoder.toPngBytes(matrix, scale = 12, quietZone = 4)
+            when (val res = bridge.saveBytesFile(fileName, "image/png", bytes)) {
+                is SaveResult.Saved -> _state.update { it.copy(notice = UiMessage.UtilitySaved(res.displayDestination), error = null) }
+                SaveResult.Cancelled -> Unit
+                is SaveResult.Failed -> _state.update { it.copy(error = UiMessage.SaveFailed(res.reason)) }
+            }
+        }
+    }
+
+    fun exportNotesMarkdown() {
+        scope.launch {
+            val md = NotesMarkdownCodec.export(_state.value.notes, _state.value.checklist)
+            val bytes = md.encodeToByteArray()
+            when (val res = bridge.saveBytesFile("drakdu_notes.md", "text/markdown", bytes)) {
+                is SaveResult.Saved -> _state.update { it.copy(notice = UiMessage.UtilitySaved(res.displayDestination), error = null) }
+                SaveResult.Cancelled -> Unit
+                is SaveResult.Failed -> _state.update { it.copy(error = UiMessage.SaveFailed(res.reason)) }
+            }
+        }
+    }
+
+    fun importNotesMarkdown() {
+        scope.launch {
+            val file = bridge.pickTextFile() ?: return@launch
+            val raw = bridge.readSmallTextFile(file, 2 * 1024 * 1024)
+            if (raw.isNullOrBlank()) {
+                _state.update { it.copy(notice = UiMessage.NotesImportEmpty, error = null) }
+                return@launch
+            }
+            val bundle = NotesMarkdownCodec.import(raw, bridge.currentEpochMillis())
+            if (bundle.notes.isEmpty() && bundle.checklist.isEmpty()) {
+                _state.update { it.copy(notice = UiMessage.NotesImportEmpty, error = null) }
+                return@launch
+            }
+            val mergedNotes = bundle.notes + _state.value.notes
+            val existingLabels = _state.value.checklist.map { it.label.lowercase() }.toSet()
+            val newChecks = bundle.checklist.filterNot { it.label.lowercase() in existingLabels }
+            val mergedChecklist = _state.value.checklist + newChecks
+            notesStore.saveNotes(mergedNotes)
+            notesStore.saveChecklist(mergedChecklist)
+            _state.update {
+                it.copy(
+                    notes = mergedNotes,
+                    checklist = mergedChecklist,
+                    notice = UiMessage.NotesImported(bundle.notes.size, newChecks.size),
+                    error = null,
+                )
+            }
+        }
+    }
+
+    fun exportEmergencyCardPdf() {
+        scope.launch {
+            val checklistLines = _state.value.checklist.map { item ->
+                val box = if (item.checked) "[x]" else "[ ]"
+                "$box ${item.label}"
+            }
+            val refSections = listOf(
+                EmergencyCardSection(
+                    heading = "Morse SOS & Signals",
+                    lines = listOf(
+                        "SOS: ... --- ... (3 short, 3 long, 3 short)",
+                        "Universal distress: 3 whistle blasts, 3 fires, or 3 flashes",
+                    ),
+                ),
+                EmergencyCardSection(
+                    heading = "Safe Water",
+                    lines = listOf(
+                        "Rolling boil: 1 full minute (3 minutes above 2,000 m)",
+                        "Unscented bleach: 2 drops per liter (wait 30 min; double if cloudy)",
+                    ),
+                ),
+                EmergencyCardSection(
+                    heading = "Severe Bleeding",
+                    lines = listOf(
+                        "Apply firm direct pressure with clean cloth for 10+ minutes",
+                        "Do not remove soaked dressings; add more layers on top",
+                        "Tourniquet 5 cm above wound on limbs only if life-threatening",
+                    ),
+                ),
+                EmergencyCardSection(
+                    heading = "Burns & Heat Illness",
+                    lines = listOf(
+                        "Cool burns with clean running water for 10-20 minutes (no ice)",
+                        "Heat stroke: move to shade, cool neck/armpits/groin, sip water if alert",
+                    ),
+                ),
+            )
+            val card = EmergencyCardContent(
+                title = "Drakdu Emergency Reference Card",
+                subtitle = "Offline printable quick reference - generated locally on device",
+                checklistHeading = "Readiness Checklist",
+                checklistLines = checklistLines.ifEmpty { listOf("No checklist items saved yet.") },
+                referenceSections = refSections,
+            )
+            try {
+                val result = jobQueue.runHeavyJob(
+                    toolId = TOOL_EMERGENCY_CARD,
+                    inputSizesBytes = listOf(64 * 1024L),
+                ) { jobId, workDir, outputDir, onProgress ->
+                    bridge.pdfEngine.createEmergencyCardPdf(card, jobId, workDir, outputDir, onProgress)
+                }
+                try {
+                    when (val saved = bridge.saveOutputs(result.outputs)) {
+                        is SaveResult.Saved -> {
+                            historyStore.record(
+                                fileName = result.outputs.firstOrNull()?.suggestedName.orEmpty(),
+                                toolId = TOOL_EMERGENCY_CARD,
+                                completedAtEpochMillis = bridge.currentEpochMillis(),
+                            )
+                            _state.update {
+                                it.copy(
+                                    recentFiles = historyStore.list(),
+                                    notice = UiMessage.UtilitySaved(saved.displayDestination),
+                                    error = null,
+                                )
+                            }
+                        }
+                        SaveResult.Cancelled -> Unit
+                        is SaveResult.Failed -> _state.update { it.copy(error = UiMessage.SaveFailed(saved.reason)) }
+                    }
+                } finally {
+                    jobQueue.releaseJobOutputs(result.jobId)
+                }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (ex: DrakduException) {
+                _state.update { it.copy(error = mapException(ex)) }
+            } catch (_: Throwable) {
+                _state.update { it.copy(error = UiMessage.IoFailure) }
+            }
+        }
+    }
+
+    fun clearNotice() {
+        _state.update { it.copy(notice = null) }
     }
 
     suspend fun pickAndHashFile(): Pair<PickedFile, String?>? {
@@ -574,7 +899,9 @@ class DrakduViewModel(
                         )
                     }
                 }
-                is PackImportResult.ChecksumMismatch -> {
+                is PackImportResult.ChecksumMismatch,
+                is PackImportResult.MissingChecksum,
+                -> {
                     _state.update { it.copy(packFeedback = PackFeedback.ChecksumMismatch) }
                 }
                 is PackImportResult.SizeMismatch -> {
@@ -857,6 +1184,11 @@ class DrakduViewModel(
                         current.copy(
                             singleInspect = info,
                             pdfThumbnails = emptyMap(),
+                            organizerEdits = if (info.isEncrypted || info.pageCount <= 0) {
+                                emptyList()
+                            } else {
+                                (0 until info.pageCount).map { idx -> PageEdit(idx, 0) }
+                            },
                             extractedPdfText = null,
                         )
                     } else {
@@ -961,6 +1293,7 @@ class DrakduViewModel(
         val pw = PasswordChars.from(passwordInput)
         val confirm = PasswordChars.from(confirmInput)
         onClearPasswords()
+        var handoff = false
         try {
             if (pw.isEmpty) {
                 _state.update { it.copy(error = UiMessage.PasswordRequired) }
@@ -975,8 +1308,10 @@ class DrakduViewModel(
                 _state.update { it.copy(error = UiMessage.PasswordMismatch) }
                 return
             }
+            handoff = true
         } finally {
             confirm.wipe()
+            if (!handoff) pw.wipe()
         }
 
         executeJob(
@@ -985,6 +1320,146 @@ class DrakduViewModel(
             wipeAfter = listOf(pw),
         ) { jobId, workDir, outputDir, onProgress ->
             bridge.pdfEngine.lock(file, pw, jobId, workDir, outputDir, onProgress)
+        }
+    }
+
+    // --- Wave 1: Photo Compress & Resize (exact KB + EXIF strip) ---
+
+    fun pickPhotoFile() {
+        scope.launch {
+            val picked = bridge.pickImageFiles(allowMultiple = false).firstOrNull() ?: return@launch
+            _state.update {
+                it.copy(
+                    photoFile = picked,
+                    activeResult = null,
+                    savedDestination = null,
+                    freeStorageBytes = bridge.freeStorageBytes(),
+                    error = null,
+                    notice = null,
+                )
+            }
+        }
+    }
+
+    fun setPhotoFormat(format: PhotoOutputFormat) {
+        _state.update { it.copy(photoFormat = format) }
+    }
+
+    fun setPhotoPreset(preset: PhotoResizePreset) {
+        _state.update { it.copy(photoPreset = preset) }
+    }
+
+    fun setPhotoCustomWidthText(text: String) {
+        _state.update { it.copy(photoCustomWidthText = text.filter { ch -> ch.isDigit() }.take(5)) }
+    }
+
+    fun setPhotoCustomHeightText(text: String) {
+        _state.update { it.copy(photoCustomHeightText = text.filter { ch -> ch.isDigit() }.take(5)) }
+    }
+
+    fun setPhotoTargetKbText(text: String) {
+        _state.update { it.copy(photoTargetKbText = text.filter { ch -> ch.isDigit() }.take(6)) }
+    }
+
+    fun runPhotoCompress() {
+        val file = _state.value.photoFile ?: return
+        val cur = _state.value
+        val opts = PhotoCompressOptions(
+            format = cur.photoFormat,
+            resizePreset = cur.photoPreset,
+            customWidthPx = cur.photoCustomWidthText.toIntOrNull(),
+            customHeightPx = cur.photoCustomHeightText.toIntOrNull(),
+            targetSizeKb = cur.photoTargetKbText.toIntOrNull()?.takeIf { it >= 10 },
+            qualityPercent = 84,
+            stripExif = true,
+        )
+        executeJob(
+            toolId = TOOL_PHOTO_COMPRESS,
+            inputSizes = listOf(file.sizeBytes),
+        ) { jobId, workDir, outputDir, onProgress ->
+            bridge.photoEngine.compressPhoto(file, opts, jobId, workDir, outputDir, cur.deviceTier, onProgress)
+        }
+    }
+
+    // --- Wave 1: PDF Watermark, Page Numbers, Redaction & DOCX -> PDF ---
+
+    fun pickDocxFile() {
+        scope.launch {
+            val picked = bridge.pickDocxFile() ?: return@launch
+            _state.update {
+                it.copy(
+                    docxFile = picked,
+                    activeResult = null,
+                    savedDestination = null,
+                    freeStorageBytes = bridge.freeStorageBytes(),
+                    error = null,
+                )
+            }
+        }
+    }
+
+    fun setWatermarkText(text: String) { _state.update { it.copy(watermarkText = text.take(64)) } }
+    fun setWatermarkRangeText(text: String) { _state.update { it.copy(watermarkRangeText = text.take(64)) } }
+    fun setPageNumPosition(pos: PageNumberPosition) { _state.update { it.copy(pageNumPosition = pos) } }
+    fun setPageNumFormat(fmt: PageNumberFormat) { _state.update { it.copy(pageNumFormat = fmt) } }
+    fun setPageNumSkipFirst(skip: Boolean) { _state.update { it.copy(pageNumSkipFirst = skip) } }
+
+    fun addRedactionRect(rect: RedactionRect) {
+        if (rect.rightFraction <= rect.leftFraction || rect.bottomFraction <= rect.topFraction) return
+        _state.update { it.copy(redactions = it.redactions + rect) }
+    }
+
+    fun removeRedactionRect(index: Int) {
+        _state.update { cur ->
+            if (index !in cur.redactions.indices) cur
+            else cur.copy(redactions = cur.redactions.toMutableList().apply { removeAt(index) })
+        }
+    }
+
+    fun clearRedactions() { _state.update { it.copy(redactions = emptyList()) } }
+
+    fun runWatermark(passwordInput: String, onClearPassword: () -> Unit) {
+        val file = _state.value.singleFile ?: return
+        val cur = _state.value
+        val pw = if (passwordInput.isNotEmpty()) PasswordChars.from(passwordInput) else null
+        onClearPassword()
+        val opts = WatermarkOptions(text = cur.watermarkText, pageRangeText = cur.watermarkRangeText)
+        executeJob(TOOL_WATERMARK, listOf(file.sizeBytes), listOfNotNull(pw)) { jobId, workDir, outputDir, onProgress ->
+            bridge.pdfEngine.watermark(file, opts, jobId, workDir, outputDir, pw, onProgress)
+        }
+    }
+
+    fun runPageNumbers(passwordInput: String, onClearPassword: () -> Unit) {
+        val file = _state.value.singleFile ?: return
+        val cur = _state.value
+        val pw = if (passwordInput.isNotEmpty()) PasswordChars.from(passwordInput) else null
+        onClearPassword()
+        val opts = PageNumberOptions(
+            position = cur.pageNumPosition,
+            format = cur.pageNumFormat,
+            skipFirstPage = cur.pageNumSkipFirst,
+        )
+        executeJob(TOOL_PAGE_NUMBERS, listOf(file.sizeBytes), listOfNotNull(pw)) { jobId, workDir, outputDir, onProgress ->
+            bridge.pdfEngine.addPageNumbers(file, opts, jobId, workDir, outputDir, pw, onProgress)
+        }
+    }
+
+    fun runRedact(passwordInput: String, onClearPassword: () -> Unit) {
+        val file = _state.value.singleFile ?: return
+        val rects = _state.value.redactions
+        if (rects.isEmpty()) return
+        val pw = if (passwordInput.isNotEmpty()) PasswordChars.from(passwordInput) else null
+        onClearPassword()
+        val tier = _state.value.deviceTier
+        executeJob(TOOL_REDACT, listOf(file.sizeBytes), listOfNotNull(pw)) { jobId, workDir, outputDir, onProgress ->
+            bridge.pdfEngine.redactPages(file, rects, jobId, workDir, outputDir, tier, pw, onProgress)
+        }
+    }
+
+    fun runDocxToPdf() {
+        val file = _state.value.docxFile ?: return
+        executeJob(TOOL_DOCX_TO_PDF, listOf(file.sizeBytes)) { jobId, workDir, outputDir, onProgress ->
+            bridge.pdfEngine.convertDocxToPdf(file, jobId, workDir, outputDir, onProgress)
         }
     }
 
@@ -1110,6 +1585,14 @@ class DrakduViewModel(
         const val TOOL_LOCK = "lock"
         const val TOOL_ROTATE = "rotate"
         const val TOOL_IMAGES = "pdf_to_images"
+        const val TOOL_IMAGES_TO_PDF = "images_to_pdf"
+        const val TOOL_ORGANIZE = "organize"
+        const val TOOL_EMERGENCY_CARD = "emergency_card"
+        const val TOOL_PHOTO_COMPRESS = "photo_compress"
+        const val TOOL_WATERMARK = "watermark"
+        const val TOOL_PAGE_NUMBERS = "page_numbers"
+        const val TOOL_REDACT = "redact"
+        const val TOOL_DOCX_TO_PDF = "docx_to_pdf"
         private val DOCK_SCREENS = setOf(DrakduScreen.HOME, DrakduScreen.LOCAL_AI, DrakduScreen.NETWORK)
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_WIKI_BOOKMARKED = "wiki_solar_bookmarked"

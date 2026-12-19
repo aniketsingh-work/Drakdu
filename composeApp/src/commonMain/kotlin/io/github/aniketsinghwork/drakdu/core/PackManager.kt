@@ -30,23 +30,70 @@ data class InstalledPackRecord(
     val installedAtEpochMillis: Long,
 )
 
+/**
+ * Pluggable blob storage for offline packs so multi-megabyte packs live on disk
+ * rather than inside small preference stores (Java Preferences has an 8 KB limit).
+ */
+interface PackBlobStore {
+    fun writePayload(packId: String, payloadJson: String)
+    fun readPayload(packId: String): String?
+    fun deletePayload(packId: String)
+}
+
+class KeyValuePackBlobStore(
+    private val store: KeyValueStore,
+) : PackBlobStore {
+    override fun writePayload(packId: String, payloadJson: String) {
+        store.putString("pack_articles_$packId", payloadJson)
+    }
+    override fun readPayload(packId: String): String? =
+        store.getString("pack_articles_$packId", "").takeIf { it.isNotBlank() }
+    override fun deletePayload(packId: String) {
+        store.remove("pack_articles_$packId")
+    }
+}
+
+/**
+ * Signed .pack v2 manifest contract ready for OCR (Tesseract), STT (whisper.cpp),
+ * and local model packs with mandatory SHA-256 + Ed25519 signature verification.
+ */
+@Serializable
+data class PackManifestV2(
+    val schemaVersion: Int = 2,
+    val id: String,
+    val kind: String,
+    val title: String,
+    val version: String,
+    val license: String,
+    val sha256: String,
+    val sizeBytes: Long,
+    val minRamMb: Long = 0L,
+    val ed25519SignatureHex: String = "",
+)
+
+interface PackSignatureVerifier {
+    fun verifyEd25519(manifestBytes: ByteArray, signatureHex: String): Boolean
+}
+
 sealed interface PackImportResult {
     data class Installed(val record: InstalledPackRecord) : PackImportResult
     data class InvalidFormat(val reason: String) : PackImportResult
     data class UnsupportedSchema(val schemaVersion: Int) : PackImportResult
     data class UnsafeId(val id: String) : PackImportResult
+    data class MissingChecksum(val id: String) : PackImportResult
     data class SizeMismatch(val expectedBytes: Long, val actualBytes: Long) : PackImportResult
     data class ChecksumMismatch(val expectedSha256: String, val actualSha256: String) : PackImportResult
 }
 
 /**
- * Local Offline Pack Manager v1.
+ * Local Offline Pack Manager (v1 knowledge packs + v2 file-backed foundation).
  * Imports and verifies `.pack` / `.json` knowledge packs completely offline
  * (zero internet permission), checking schema, safe ID, optional byte size,
- * and SHA-256 digest of the canonical payload before installing into local storage.
+ * and mandatory SHA-256 digest of the canonical payload before storing on disk.
  */
 class PackManager(
     private val store: KeyValueStore,
+    private val blobStore: PackBlobStore = KeyValuePackBlobStore(store),
 ) {
     private val json = Json {
         ignoreUnknownKeys = true
@@ -67,8 +114,9 @@ class PackManager(
         val records = listInstalled()
         if (records.isEmpty()) return emptyList()
         return records.flatMap { rec ->
-            val raw = store.getString(packPayloadKey(rec.id), "")
-            if (raw.isBlank()) {
+            val raw = blobStore.readPayload(rec.id)
+                ?: store.getString(packPayloadKey(rec.id), "").takeIf { it.isNotBlank() }
+            if (raw.isNullOrBlank()) {
                 emptyList()
             } else {
                 runCatching {
@@ -111,8 +159,11 @@ class PackManager(
             )
         }
 
+        if (bundle.sha256.isBlank()) {
+            return PackImportResult.MissingChecksum(bundle.id)
+        }
         val computedSha = Sha256.digestHex(payloadBytes)
-        if (bundle.sha256.isNotBlank() && !bundle.sha256.equals(computedSha, ignoreCase = true)) {
+        if (!bundle.sha256.equals(computedSha, ignoreCase = true)) {
             return PackImportResult.ChecksumMismatch(
                 expectedSha256 = bundle.sha256.lowercase(),
                 actualSha256 = computedSha,
@@ -124,7 +175,11 @@ class PackManager(
             else article.copy(isBuiltIn = false)
         }
 
-        store.putString(packPayloadKey(bundle.id), json.encodeToString(sanitizedArticles))
+        blobStore.writePayload(bundle.id, json.encodeToString(sanitizedArticles))
+        // Remove any legacy inline copy stored in KeyValueStore when using an external blob store.
+        if (blobStore !is KeyValuePackBlobStore) {
+            store.remove(packPayloadKey(bundle.id))
+        }
 
         val record = InstalledPackRecord(
             id = bundle.id,
@@ -147,6 +202,7 @@ class PackManager(
         val current = listInstalled()
         val updated = current.filterNot { it.id == packId }
         if (updated.size == current.size) return false
+        blobStore.deletePayload(packId)
         store.remove(packPayloadKey(packId))
         store.putString(KEY_REGISTRY, json.encodeToString(updated))
         return true

@@ -92,5 +92,44 @@ class PackManagerTest {
         assertIs<PackImportResult.UnsupportedSchema>(
             manager.importPackJson(json.encodeToString(badSchemaPack), 1L),
         )
+
+        val missingShaPack = PackBundle(
+            schemaVersion = 1,
+            id = "no-checksum",
+            title = "No Checksum",
+            sha256 = "",
+            articles = listOf(KnowledgeArticle("a", "K", "T", "water", "S")),
+        )
+        assertIs<PackImportResult.MissingChecksum>(
+            manager.importPackJson(json.encodeToString(missingShaPack), 1L),
+        )
+    }
+
+    @Test
+    fun storesPackPayloadInBlobStoreInsteadOfPreferences() {
+        val prefs = InMemoryStore()
+        val blobs = mutableMapOf<String, String>()
+        val blobStore = object : PackBlobStore {
+            override fun writePayload(packId: String, payloadJson: String) { blobs[packId] = payloadJson }
+            override fun readPayload(packId: String): String? = blobs[packId]
+            override fun deletePayload(packId: String) { blobs.remove(packId) }
+        }
+        val manager = PackManager(prefs, blobStore)
+        val articles = listOf(KnowledgeArticle("g1", "K", "Solar Still", "water", "Distill clean water."))
+        val payloadBytes = json.encodeToString(articles).encodeToByteArray()
+        val pack = PackBundle(
+            schemaVersion = 1,
+            id = "blob-pack",
+            title = "Blob Pack",
+            sha256 = Sha256.digestHex(payloadBytes),
+            sizeBytes = payloadBytes.size.toLong(),
+            articles = articles,
+        )
+        assertIs<PackImportResult.Installed>(manager.importPackJson(json.encodeToString(pack), 10L))
+        assertTrue(blobs.containsKey("blob-pack"))
+        assertEquals("", prefs.getString("pack_articles_blob-pack", ""))
+        assertEquals("Solar Still", manager.loadImportedArticles().single().title)
+        assertTrue(manager.uninstall("blob-pack"))
+        assertTrue(blobs.isEmpty())
     }
 }

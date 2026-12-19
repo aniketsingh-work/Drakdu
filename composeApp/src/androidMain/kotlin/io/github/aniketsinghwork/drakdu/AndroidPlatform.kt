@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.net.Uri
 import io.github.aniketsinghwork.drakdu.core.DeviceProfile
 import io.github.aniketsinghwork.drakdu.core.KeyValueStore
+import io.github.aniketsinghwork.drakdu.core.PackBlobStore
 import io.github.aniketsinghwork.drakdu.core.PickedFile
 import io.github.aniketsinghwork.drakdu.core.ScratchStorage
 import java.io.File
@@ -73,6 +74,29 @@ class AndroidScratchStorage(context: Context) : ScratchStorage {
             if (f.isFile) total += f.length()
         }
         return total
+    }
+}
+
+class AndroidPackBlobStore(context: Context) : PackBlobStore {
+    private val rootDir = File(context.noBackupFilesDir, "drakdu-packs").apply { mkdirs() }
+
+    private fun targetFile(packId: String): File {
+        val safe = packId.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val file = File(rootDir, "$safe.articles.json").canonicalFile
+        require(file.parentFile == rootDir.canonicalFile) { "Unsafe pack path" }
+        return file
+    }
+
+    override fun writePayload(packId: String, payloadJson: String) {
+        rootDir.mkdirs()
+        targetFile(packId).writeText(payloadJson, Charsets.UTF_8)
+    }
+
+    override fun readPayload(packId: String): String? =
+        runCatching { targetFile(packId).takeIf { it.isFile }?.readText(Charsets.UTF_8) }.getOrNull()
+
+    override fun deletePayload(packId: String) {
+        runCatching { targetFile(packId).delete() }
     }
 }
 

@@ -450,4 +450,109 @@
     <string name="diff_original_label">Original text</string>
     <string name="diff_modified_label">Modified text</string>
     <string name="diff_no_changes">Both texts match identically.</string>
+
+    <!-- Notices for Quick Wins -->
+    <string name="notice_utility_saved">Saved %1$s locally.</string>
+    <string name="notice_notes_imported">Imported %1$d note(s) and %2$d checklist item(s).</string>
+    <string name="notice_notes_import_empty">No notes or checklist items found in that file.</string>
+
+    <!-- PDF Studio: Images -> PDF & Per-Page Organizer -->
+    <string name="pdf_tab_organize">Organize</string>
+    <string name="pdf_tab_from_images">Img to PDF</string>
+    <string name="pdf_grid_organize_desc">Reorder, rotate, or delete individual pages.</string>
+    <string name="pdf_grid_from_images_desc">Combine photos, scans, or receipts into one PDF.</string>
+    <string name="pdf_from_images_add">Add images</string>
+    <string name="pdf_from_images_empty">Add one or more PNG, JPG, or BMP images to create a new PDF.</string>
+    <string name="pdf_fit_a4">Fit A4</string>
+    <string name="pdf_fit_original">Original</string>
+    <string name="pdf_from_images_cta">Create PDF from images</string>
+    <string name="pdf_organize_hint">Use buttons to move, rotate 90°, or remove individual pages.</string>
+    <string name="pdf_organize_restore">Restore all pages</string>
+    <string name="pdf_organize_cta">Save organized PDF (%1$d pages)</string>
+    <string name="pdf_organize_left">Move earlier</string>
+    <string name="pdf_organize_right">Move later</string>
+    <string name="pdf_organize_rotate">Rotate 90°</string>
+    <string name="pdf_organize_delete">Delete page</string>
+
+    <!-- QR Upgrades -->
+    <string name="qr_tab_contact">Contact</string>
+    <string name="qr_contact_name">Full name</string>
+    <string name="qr_contact_phone">Phone number</string>
+    <string name="qr_contact_email">Email address</string>
+    <string name="qr_contact_org">Organization (optional)</string>
+    <string name="qr_save_png">Save PNG</string>
+
+    <!-- Notes Export / Import & Emergency Card PDF -->
+    <string name="notes_export_md">Export .md</string>
+    <string name="notes_import_md">Import .md</string>
+    <string name="survival_export_card">Emergency Card PDF</string>
+    <string name="survival_export_card_short">Card PDF</string>
+
+    <!-- Unit Converter Expansion -->
+    <string name="converter_cat_data">Data</string>
+    <string name="converter_cat_time">Time</string>
+    <string name="converter_cat_area">Area</string>
+
+    <!-- Global Search -->
+    <string name="search_global_placeholder">Search tools, guides, notes… (Ctrl+K)</string>
+    <string name="search_kind_tool">Tool</string>
+    <string name="search_kind_pdf">PDF</string>
+    <string name="search_kind_guide">Guide</string>
+    <string name="search_kind_note">Note</string>
+    <string name="search_kind_unit">Units</string>
+    <string name="search_no_results">No matches yet — try another keyword.</string>
+
+    <!-- Photo Compress & Resize (Exact KB + EXIF Strip) -->
+    <string name="photo_title">Photo Compress</string>
+    <string name="photo_short">Photo</string>
+    <string name="photo_subtitle">Resize for forms &amp; IDs, target exact KB, and strip EXIF/GPS metadata locally.</string>
+    <string name="photo_pick_cta">Choose photo</string>
+    <string name="photo_change_cta">Change photo</string>
+    <string name="photo_format_jpg">JPEG</string>
+    <string name="photo_format_png">PNG</string>
+    <string name="photo_preset_original">Original</string>
+    <string name="photo_preset_1600">Max 1600</string>
+    <string name="photo_preset_passport">Passport</string>
+    <string name="photo_preset_id">ID 300×300</string>
+    <string name="photo_preset_custom">Custom</string>
+    <string name="photo_width_label">Width (px)</string>
+    <string name="photo_height_label">Height (px)</string>
+    <string name="photo_target_kb_label">Exact target KB (optional)</string>
+    <string name="photo_exif_note">All EXIF, GPS location, and camera tags are stripped automatically when re-encoded.</string>
+    <string name="photo_run_cta">Compress photo</string>
+
+    <!-- PDF Studio: Watermark, Page Numbers, Redaction & DOCX to PDF -->
+    <string name="pdf_tab_watermark">Watermark</string>
+    <string name="pdf_tab_numbers">Numbers</string>
+    <string name="pdf_tab_redact">Redact</string>
+    <string name="pdf_tab_docx">DOCX→PDF</string>
+    <string name="pdf_grid_watermark_desc">Stamp subtle diagonal text across pages.</string>
+    <string name="pdf_grid_numbers_desc">Add clean page numbers in header or footer.</string>
+    <string name="pdf_grid_redact_desc">Permanently flatten &amp; black out sensitive areas.</string>
+    <string name="pdf_grid_docx_desc">Best-effort local Word (.docx) to PDF.</string>
+    <string name="pdf_watermark_label">Watermark text</string>
+    <string name="pdf_watermark_range">Pages (blank = all, e.g. 1-3, 5)</string>
+    <string name="pdf_watermark_cta">Apply watermark</string>
+    <string name="pdf_numbers_pos_bc">Bottom Ctr</string>
+    <string name="pdf_numbers_pos_be">Bottom End</string>
+    <string name="pdf_numbers_pos_tc">Top Ctr</string>
+    <string name="pdf_numbers_pos_te">Top End</string>
+    <string name="pdf_numbers_fmt_num">1</string>
+    <string name="pdf_numbers_fmt_slash">1 / N</string>
+    <string name="pdf_numbers_fmt_page">Page 1 of N</string>
+    <string name="pdf_numbers_skip_first">Skip cover page (page 1)</string>
+    <string name="pdf_numbers_cta">Add page numbers</string>
+    <string name="pdf_redact_warning">Redacted pages are flattened to opaque images so removed text cannot be copied or recovered.</string>
+    <string name="pdf_redact_page_label">Page (1-based)</string>
+    <string name="pdf_redact_top_label">Top % (0–99)</string>
+    <string name="pdf_redact_bottom_label">Bottom % (1–100)</string>
+    <string name="pdf_redact_left_label">Left % (0–99)</string>
+    <string name="pdf_redact_right_label">Right % (1–100)</string>
+    <string name="pdf_redact_add">Add redaction box</string>
+    <string name="pdf_redact_clear">Clear boxes</string>
+    <string name="pdf_redact_box_item">Page %1$d · L%2$d%% T%3$d%% → R%4$d%% B%5$d%%</string>
+    <string name="pdf_redact_cta">Flatten &amp; save redacted PDF</string>
+    <string name="pdf_docx_pick">Choose .docx file</string>
+    <string name="pdf_docx_hint">Best-effort local converter for headings, paragraphs, bullets, and simple tables. Complex Word styling may differ.</string>
+    <string name="pdf_docx_cta">Convert .docx to PDF</string>
 </resources>

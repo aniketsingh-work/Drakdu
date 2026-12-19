@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -62,7 +64,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.aniketsinghwork.drakdu.core.CompressMode
 import io.github.aniketsinghwork.drakdu.core.DiskPreflight
+import io.github.aniketsinghwork.drakdu.core.ImagePdfFit
 import io.github.aniketsinghwork.drakdu.core.JobQueueState
+import io.github.aniketsinghwork.drakdu.core.PageNumberFormat
+import io.github.aniketsinghwork.drakdu.core.PageNumberPosition
+import io.github.aniketsinghwork.drakdu.core.RedactionRect
 import io.github.aniketsinghwork.drakdu.core.SharpCompressPreset
 import io.github.aniketsinghwork.drakdu.core.SplitMode
 import io.github.aniketsinghwork.drakdu.platform.decodeImageBytes
@@ -89,10 +95,17 @@ import io.github.aniketsinghwork.drakdu.resources.pdf_chip_200kb
 import io.github.aniketsinghwork.drakdu.resources.pdf_chip_500kb
 import io.github.aniketsinghwork.drakdu.resources.pdf_extract_cta
 import io.github.aniketsinghwork.drakdu.resources.pdf_extract_empty
+import io.github.aniketsinghwork.drakdu.resources.pdf_fit_a4
+import io.github.aniketsinghwork.drakdu.resources.pdf_fit_original
+import io.github.aniketsinghwork.drakdu.resources.pdf_from_images_add
+import io.github.aniketsinghwork.drakdu.resources.pdf_from_images_cta
+import io.github.aniketsinghwork.drakdu.resources.pdf_from_images_empty
 import io.github.aniketsinghwork.drakdu.resources.pdf_grid_compress_desc
+import io.github.aniketsinghwork.drakdu.resources.pdf_grid_from_images_desc
 import io.github.aniketsinghwork.drakdu.resources.pdf_grid_images_desc
 import io.github.aniketsinghwork.drakdu.resources.pdf_grid_lock_desc
 import io.github.aniketsinghwork.drakdu.resources.pdf_grid_merge_desc
+import io.github.aniketsinghwork.drakdu.resources.pdf_grid_organize_desc
 import io.github.aniketsinghwork.drakdu.resources.pdf_grid_rotate_desc
 import io.github.aniketsinghwork.drakdu.resources.pdf_grid_split_desc
 import io.github.aniketsinghwork.drakdu.resources.pdf_grid_text_desc
@@ -100,6 +113,13 @@ import io.github.aniketsinghwork.drakdu.resources.pdf_grid_view_desc
 import io.github.aniketsinghwork.drakdu.resources.pdf_images_cta
 import io.github.aniketsinghwork.drakdu.resources.pdf_images_desc
 import io.github.aniketsinghwork.drakdu.resources.pdf_merge_hint
+import io.github.aniketsinghwork.drakdu.resources.pdf_organize_cta
+import io.github.aniketsinghwork.drakdu.resources.pdf_organize_delete
+import io.github.aniketsinghwork.drakdu.resources.pdf_organize_hint
+import io.github.aniketsinghwork.drakdu.resources.pdf_organize_left
+import io.github.aniketsinghwork.drakdu.resources.pdf_organize_restore
+import io.github.aniketsinghwork.drakdu.resources.pdf_organize_right
+import io.github.aniketsinghwork.drakdu.resources.pdf_organize_rotate
 import io.github.aniketsinghwork.drakdu.resources.pdf_page_label
 import io.github.aniketsinghwork.drakdu.resources.pdf_pages_meta
 import io.github.aniketsinghwork.drakdu.resources.pdf_pages_preview
@@ -115,12 +135,47 @@ import io.github.aniketsinghwork.drakdu.resources.pdf_split_first
 import io.github.aniketsinghwork.drakdu.resources.pdf_split_last
 import io.github.aniketsinghwork.drakdu.resources.pdf_studio_title
 import io.github.aniketsinghwork.drakdu.resources.pdf_tab_compress
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_docx
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_from_images
 import io.github.aniketsinghwork.drakdu.resources.pdf_tab_images
 import io.github.aniketsinghwork.drakdu.resources.pdf_tab_merge
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_numbers
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_organize
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_redact
 import io.github.aniketsinghwork.drakdu.resources.pdf_tab_rotate
 import io.github.aniketsinghwork.drakdu.resources.pdf_tab_security
 import io.github.aniketsinghwork.drakdu.resources.pdf_tab_split
 import io.github.aniketsinghwork.drakdu.resources.pdf_tab_text
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_watermark
+import io.github.aniketsinghwork.drakdu.resources.pdf_docx_cta
+import io.github.aniketsinghwork.drakdu.resources.pdf_docx_hint
+import io.github.aniketsinghwork.drakdu.resources.pdf_docx_pick
+import io.github.aniketsinghwork.drakdu.resources.pdf_grid_docx_desc
+import io.github.aniketsinghwork.drakdu.resources.pdf_grid_numbers_desc
+import io.github.aniketsinghwork.drakdu.resources.pdf_grid_redact_desc
+import io.github.aniketsinghwork.drakdu.resources.pdf_grid_watermark_desc
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_cta
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_fmt_num
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_fmt_page
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_fmt_slash
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_pos_bc
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_pos_be
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_pos_tc
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_pos_te
+import io.github.aniketsinghwork.drakdu.resources.pdf_numbers_skip_first
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_add
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_bottom_label
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_box_item
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_clear
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_cta
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_left_label
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_page_label
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_right_label
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_top_label
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_warning
+import io.github.aniketsinghwork.drakdu.resources.pdf_watermark_cta
+import io.github.aniketsinghwork.drakdu.resources.pdf_watermark_label
+import io.github.aniketsinghwork.drakdu.resources.pdf_watermark_range
 import io.github.aniketsinghwork.drakdu.resources.pdf_target_chips_label
 import io.github.aniketsinghwork.drakdu.resources.pdf_total_size
 import io.github.aniketsinghwork.drakdu.resources.pdf_viewer_counter
@@ -147,6 +202,7 @@ import io.github.aniketsinghwork.drakdu.ui.components.CalmPrimaryButton
 import io.github.aniketsinghwork.drakdu.ui.components.CalmProgressCard
 import io.github.aniketsinghwork.drakdu.ui.components.CalmResultCard
 import io.github.aniketsinghwork.drakdu.ui.components.CalmSecondaryButton
+import io.github.aniketsinghwork.drakdu.ui.components.CalmSwitchRow
 import io.github.aniketsinghwork.drakdu.ui.components.CalmTextField
 import io.github.aniketsinghwork.drakdu.ui.components.CalloutTone
 import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
@@ -198,6 +254,29 @@ fun PdfStudioScreen(
     onRunExportImages: (String, () -> Unit) -> Unit,
     onRunUnlock: (String, () -> Unit) -> Unit,
     onRunLock: (String, String, () -> Unit) -> Unit,
+    onAddImagesForPdf: () -> Unit,
+    onMoveImageForPdf: (Int, Int) -> Unit,
+    onRemoveImageForPdf: (String) -> Unit,
+    onSetImagesFit: (ImagePdfFit) -> Unit,
+    onRunImagesToPdf: () -> Unit,
+    onMoveOrganizerPage: (Int, Int) -> Unit,
+    onRotateOrganizerPage: (Int) -> Unit,
+    onDeleteOrganizerPage: (Int) -> Unit,
+    onRestoreOrganizerPages: () -> Unit,
+    onRunOrganizePages: (String, () -> Unit) -> Unit,
+    onPickDocx: () -> Unit,
+    onSetWatermarkText: (String) -> Unit,
+    onSetWatermarkRange: (String) -> Unit,
+    onSetPageNumPosition: (PageNumberPosition) -> Unit,
+    onSetPageNumFormat: (PageNumberFormat) -> Unit,
+    onSetPageNumSkipFirst: (Boolean) -> Unit,
+    onAddRedactionRect: (RedactionRect) -> Unit,
+    onRemoveRedactionRect: (Int) -> Unit,
+    onClearRedactions: () -> Unit,
+    onRunWatermark: (String, () -> Unit) -> Unit,
+    onRunPageNumbers: (String, () -> Unit) -> Unit,
+    onRunRedact: (String, () -> Unit) -> Unit,
+    onRunDocxToPdf: () -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
     onContinueEditing: () -> Unit,
@@ -211,8 +290,18 @@ fun PdfStudioScreen(
     var lockPassword by remember { mutableStateOf("") }
     var lockConfirm by remember { mutableStateOf("") }
     var textCopied by remember { mutableStateOf(false) }
+    var redPage by remember { mutableStateOf("1") }
+    var redLeft by remember { mutableStateOf("10") }
+    var redTop by remember { mutableStateOf("20") }
+    var redRight by remember { mutableStateOf("60") }
+    var redBottom by remember { mutableStateOf("28") }
 
-    val hasFiles = state.singleFile != null || state.mergeFiles.isNotEmpty()
+    val hasFiles = state.singleFile != null ||
+        state.mergeFiles.isNotEmpty() ||
+        state.imagesToPdfFiles.isNotEmpty() ||
+        state.docxFile != null ||
+        state.activePdfTab == PdfStudioTab.FROM_IMAGES ||
+        state.activePdfTab == PdfStudioTab.DOCX_TO_PDF
 
     Box(
         modifier = Modifier
@@ -249,7 +338,12 @@ fun PdfStudioScreen(
                     IosCircleIconButton(
                         icon = CalmIcons.Plus,
                         contentDescription = stringResource(Res.string.action_add_pdfs),
-                        onClick = if (state.activePdfTab == PdfStudioTab.MERGE) onAddMergeFiles else onPickSingle,
+                        onClick = when (state.activePdfTab) {
+                            PdfStudioTab.MERGE -> onAddMergeFiles
+                            PdfStudioTab.FROM_IMAGES -> onAddImagesForPdf
+                            PdfStudioTab.DOCX_TO_PDF -> onPickDocx
+                            else -> onPickSingle
+                        },
                     )
                 }
 
@@ -278,6 +372,24 @@ fun PdfStudioScreen(
                         },
                         PdfGridTile(CalmIcons.Merge, stringResource(Res.string.pdf_tab_merge), stringResource(Res.string.pdf_grid_merge_desc), colors.toolMerge) {
                             onSelectTab(PdfStudioTab.MERGE); onAddMergeFiles()
+                        },
+                        PdfGridTile(CalmIcons.LibraryGrid, stringResource(Res.string.pdf_tab_organize), stringResource(Res.string.pdf_grid_organize_desc), colors.catKnowledge) {
+                            onSelectTab(PdfStudioTab.ORGANIZE); onPickSingle()
+                        },
+                        PdfGridTile(CalmIcons.MapFold, stringResource(Res.string.pdf_tab_from_images), stringResource(Res.string.pdf_grid_from_images_desc), colors.catSurvival) {
+                            onSelectTab(PdfStudioTab.FROM_IMAGES); onAddImagesForPdf()
+                        },
+                        PdfGridTile(CalmIcons.ScanText, stringResource(Res.string.pdf_tab_watermark), stringResource(Res.string.pdf_grid_watermark_desc), colors.catAi) {
+                            onSelectTab(PdfStudioTab.WATERMARK); onPickSingle()
+                        },
+                        PdfGridTile(CalmIcons.Document, stringResource(Res.string.pdf_tab_numbers), stringResource(Res.string.pdf_grid_numbers_desc), colors.catKnowledge) {
+                            onSelectTab(PdfStudioTab.PAGE_NUMBERS); onPickSingle()
+                        },
+                        PdfGridTile(CalmIcons.Lock, stringResource(Res.string.pdf_tab_redact), stringResource(Res.string.pdf_grid_redact_desc), colors.toolSecurity) {
+                            onSelectTab(PdfStudioTab.REDACT); onPickSingle()
+                        },
+                        PdfGridTile(CalmIcons.Document, stringResource(Res.string.pdf_tab_docx), stringResource(Res.string.pdf_grid_docx_desc), colors.toolMerge) {
+                            onSelectTab(PdfStudioTab.DOCX_TO_PDF); onPickDocx()
                         },
                         PdfGridTile(CalmIcons.SwapArrows, stringResource(Res.string.pdf_tab_rotate), stringResource(Res.string.pdf_grid_rotate_desc), colors.catUtilities) {
                             onSelectTab(PdfStudioTab.ROTATE); onPickSingle()
@@ -436,11 +548,17 @@ fun PdfStudioScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Scrollable uniform pill bar covering ALL 7 PDF Studio tools
+                    // Scrollable uniform pill bar covering ALL 13 PDF Studio tools
                     val toolTabs = listOf(
                         PdfStudioTab.COMPRESS to stringResource(Res.string.pdf_tab_compress),
                         PdfStudioTab.SPLIT to stringResource(Res.string.pdf_tab_split),
                         PdfStudioTab.MERGE to stringResource(Res.string.pdf_tab_merge),
+                        PdfStudioTab.ORGANIZE to stringResource(Res.string.pdf_tab_organize),
+                        PdfStudioTab.FROM_IMAGES to stringResource(Res.string.pdf_tab_from_images),
+                        PdfStudioTab.WATERMARK to stringResource(Res.string.pdf_tab_watermark),
+                        PdfStudioTab.PAGE_NUMBERS to stringResource(Res.string.pdf_tab_numbers),
+                        PdfStudioTab.REDACT to stringResource(Res.string.pdf_tab_redact),
+                        PdfStudioTab.DOCX_TO_PDF to stringResource(Res.string.pdf_tab_docx),
                         PdfStudioTab.ROTATE to stringResource(Res.string.pdf_tab_rotate),
                         PdfStudioTab.SECURITY to stringResource(Res.string.pdf_tab_security),
                         PdfStudioTab.TEXT to stringResource(Res.string.pdf_tab_text),
@@ -699,6 +817,330 @@ fun PdfStudioScreen(
                                             onClick = { onRunExportImages(unlockPassword) { unlockPassword = "" } },
                                         )
                                     }
+
+                                    PdfStudioTab.FROM_IMAGES -> {
+                                        if (state.imagesToPdfFiles.isEmpty()) {
+                                            Text(
+                                                text = stringResource(Res.string.pdf_from_images_empty),
+                                                style = DrakduTheme.typography.bodySmall,
+                                                color = colors.textSecondary,
+                                            )
+                                        } else {
+                                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                state.imagesToPdfFiles.forEachIndexed { idx, img ->
+                                                    CalmFileRow(
+                                                        fileName = img.displayName,
+                                                        metadata = DiskPreflight.formatBytes(img.sizeBytes),
+                                                        onMoveUp = if (idx > 0) ({ onMoveImageForPdf(idx, -1) }) else null,
+                                                        onMoveDown = if (idx < state.imagesToPdfFiles.lastIndex) ({ onMoveImageForPdf(idx, 1) }) else null,
+                                                        onRemove = { onRemoveImageForPdf(img.id) },
+                                                    )
+                                                }
+                                            }
+                                            IosSegmentedPill(
+                                                options = listOf(
+                                                    ImagePdfFit.FIT_A4 to stringResource(Res.string.pdf_fit_a4),
+                                                    ImagePdfFit.ORIGINAL_SIZE to stringResource(Res.string.pdf_fit_original),
+                                                ),
+                                                selected = state.imagesToPdfFit,
+                                                onSelect = onSetImagesFit,
+                                            )
+                                        }
+                                        CalmSecondaryButton(
+                                            text = stringResource(Res.string.pdf_from_images_add),
+                                            icon = CalmIcons.Plus,
+                                            onClick = onAddImagesForPdf,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        CalmPrimaryButton(
+                                            text = stringResource(Res.string.pdf_from_images_cta),
+                                            enabled = state.imagesToPdfFiles.isNotEmpty() && !isRunning,
+                                            busy = isRunning,
+                                            onClick = onRunImagesToPdf,
+                                        )
+                                    }
+
+                                    PdfStudioTab.ORGANIZE -> {
+                                        Text(
+                                            text = stringResource(Res.string.pdf_organize_hint),
+                                            style = DrakduTheme.typography.bodySmall,
+                                            color = colors.textSecondary,
+                                        )
+                                        if (state.singleFile == null) {
+                                            CalmSecondaryButton(
+                                                text = stringResource(Res.string.action_add_pdfs),
+                                                icon = CalmIcons.Plus,
+                                                onClick = onPickSingle,
+                                                modifier = Modifier.fillMaxWidth(),
+                                            )
+                                        } else if (state.organizerEdits.isNotEmpty()) {
+                                            val edits = state.organizerEdits
+                                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                edits.chunked(2).forEachIndexed { rowIdx, chunk ->
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                                    ) {
+                                                        chunk.forEachIndexed { colIdx, edit ->
+                                                            val globalIdx = rowIdx * 2 + colIdx
+                                                            val bytes = state.pdfThumbnails[edit.sourceIndex]
+                                                            val bmp = remember(bytes) { bytes?.let { decodeImageBytes(it) } }
+                                                            Surface(
+                                                                shape = RoundedCornerShape(14.dp),
+                                                                color = colors.surfaceSubtle,
+                                                                border = BorderStroke(0.5.dp, colors.hairline),
+                                                                modifier = Modifier.weight(1f),
+                                                            ) {
+                                                                Column(
+                                                                    modifier = Modifier.padding(8.dp),
+                                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                                                ) {
+                                                                    Surface(
+                                                                        shape = RoundedCornerShape(8.dp),
+                                                                        color = Color.White,
+                                                                        modifier = Modifier
+                                                                            .fillMaxWidth()
+                                                                            .aspectRatio(0.75f)
+                                                                            .clickable { onOpenViewer(edit.sourceIndex) }
+                                                                            .pointerHoverIcon(PointerIcon.Hand),
+                                                                    ) {
+                                                                        if (bmp != null) {
+                                                                            Image(
+                                                                                bitmap = bmp,
+                                                                                contentDescription = stringResource(Res.string.pdf_page_label, edit.sourceIndex + 1),
+                                                                                contentScale = ContentScale.Fit,
+                                                                                modifier = Modifier
+                                                                                    .fillMaxSize()
+                                                                                    .graphicsLayer {
+                                                                                        rotationZ = edit.rotationDeltaDegrees.toFloat()
+                                                                                    },
+                                                                            )
+                                                                        } else {
+                                                                            Box(contentAlignment = Alignment.Center) {
+                                                                                Text(
+                                                                                    text = "${edit.sourceIndex + 1}",
+                                                                                    style = DrakduTheme.typography.cardTitle,
+                                                                                    color = Color(0xFF111E22),
+                                                                                )
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                    Text(
+                                                                        text = if (edit.rotationDeltaDegrees == 0) {
+                                                                            stringResource(Res.string.pdf_page_label, edit.sourceIndex + 1)
+                                                                        } else {
+                                                                            "${stringResource(Res.string.pdf_page_label, edit.sourceIndex + 1)} · ${edit.rotationDeltaDegrees}°"
+                                                                        },
+                                                                        style = DrakduTheme.typography.caption.copy(fontSize = 11.sp),
+                                                                        color = colors.textPrimary,
+                                                                        maxLines = 1,
+                                                                    )
+                                                                    Column(
+                                                                        modifier = Modifier.fillMaxWidth(),
+                                                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                                                    ) {
+                                                                        Row(
+                                                                            modifier = Modifier.fillMaxWidth(),
+                                                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                                        ) {
+                                                                            OrganizerMiniBtn(
+                                                                                icon = CalmIcons.Back,
+                                                                                cd = stringResource(Res.string.pdf_organize_left),
+                                                                                enabled = globalIdx > 0,
+                                                                                modifier = Modifier.weight(1f),
+                                                                            ) { onMoveOrganizerPage(globalIdx, -1) }
+                                                                            OrganizerMiniBtn(
+                                                                                icon = CalmIcons.ChevronForward,
+                                                                                cd = stringResource(Res.string.pdf_organize_right),
+                                                                                enabled = globalIdx < edits.lastIndex,
+                                                                                modifier = Modifier.weight(1f),
+                                                                            ) { onMoveOrganizerPage(globalIdx, 1) }
+                                                                        }
+                                                                        Row(
+                                                                            modifier = Modifier.fillMaxWidth(),
+                                                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                                        ) {
+                                                                            OrganizerMiniBtn(
+                                                                                icon = CalmIcons.SwapArrows,
+                                                                                cd = stringResource(Res.string.pdf_organize_rotate),
+                                                                                enabled = true,
+                                                                                modifier = Modifier.weight(1f),
+                                                                            ) { onRotateOrganizerPage(globalIdx) }
+                                                                            OrganizerMiniBtn(
+                                                                                icon = CalmIcons.Close,
+                                                                                cd = stringResource(Res.string.pdf_organize_delete),
+                                                                                enabled = edits.size > 1,
+                                                                                modifier = Modifier.weight(1f),
+                                                                            ) { onDeleteOrganizerPage(globalIdx) }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        repeat(2 - chunk.size) {
+                                                            Spacer(modifier = Modifier.weight(1f))
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            val origCount = state.singleInspect?.pageCount ?: edits.size
+                                            if (edits.size != origCount || edits.any { it.rotationDeltaDegrees != 0 }) {
+                                                CalmSecondaryButton(
+                                                    text = stringResource(Res.string.pdf_organize_restore),
+                                                    onClick = onRestoreOrganizerPages,
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                )
+                                            }
+                                            CalmPrimaryButton(
+                                                text = stringResource(Res.string.pdf_organize_cta, edits.size),
+                                                enabled = !isRunning,
+                                                busy = isRunning,
+                                                onClick = { onRunOrganizePages(unlockPassword) { unlockPassword = "" } },
+                                            )
+                                        }
+                                    }
+
+                                    PdfStudioTab.WATERMARK -> {
+                                        CalmTextField(
+                                            value = state.watermarkText,
+                                            onValueChange = onSetWatermarkText,
+                                            label = stringResource(Res.string.pdf_watermark_label),
+                                        )
+                                        CalmTextField(
+                                            value = state.watermarkRangeText,
+                                            onValueChange = onSetWatermarkRange,
+                                            label = stringResource(Res.string.pdf_watermark_range),
+                                        )
+                                        CalmPrimaryButton(
+                                            text = stringResource(Res.string.pdf_watermark_cta),
+                                            enabled = state.singleFile != null && state.watermarkText.isNotBlank() && !isRunning,
+                                            busy = isRunning,
+                                            onClick = { onRunWatermark(unlockPassword) { unlockPassword = "" } },
+                                        )
+                                    }
+
+                                    PdfStudioTab.PAGE_NUMBERS -> {
+                                        IosSegmentedPill(
+                                            options = listOf(
+                                                PageNumberPosition.BOTTOM_CENTER to stringResource(Res.string.pdf_numbers_pos_bc),
+                                                PageNumberPosition.BOTTOM_END to stringResource(Res.string.pdf_numbers_pos_be),
+                                                PageNumberPosition.TOP_CENTER to stringResource(Res.string.pdf_numbers_pos_tc),
+                                                PageNumberPosition.TOP_END to stringResource(Res.string.pdf_numbers_pos_te),
+                                            ),
+                                            selected = state.pageNumPosition,
+                                            onSelect = onSetPageNumPosition,
+                                        )
+                                        IosSegmentedPill(
+                                            options = listOf(
+                                                PageNumberFormat.NUMBER_ONLY to stringResource(Res.string.pdf_numbers_fmt_num),
+                                                PageNumberFormat.X_OF_N to stringResource(Res.string.pdf_numbers_fmt_slash),
+                                                PageNumberFormat.PAGE_X_OF_N to stringResource(Res.string.pdf_numbers_fmt_page),
+                                            ),
+                                            selected = state.pageNumFormat,
+                                            onSelect = onSetPageNumFormat,
+                                        )
+                                        CalmSwitchRow(
+                                            title = stringResource(Res.string.pdf_numbers_skip_first),
+                                            checked = state.pageNumSkipFirst,
+                                            onCheckedChange = onSetPageNumSkipFirst,
+                                        )
+                                        CalmPrimaryButton(
+                                            text = stringResource(Res.string.pdf_numbers_cta),
+                                            enabled = state.singleFile != null && !isRunning,
+                                            busy = isRunning,
+                                            onClick = { onRunPageNumbers(unlockPassword) { unlockPassword = "" } },
+                                        )
+                                    }
+
+                                    PdfStudioTab.REDACT -> {
+                                        CalmCallout(stringResource(Res.string.pdf_redact_warning), CalloutTone.WARNING)
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            CalmTextField(redPage, { redPage = it.filter(Char::isDigit).take(4) }, stringResource(Res.string.pdf_redact_page_label), modifier = Modifier.weight(1f))
+                                            CalmTextField(redLeft, { redLeft = it.filter(Char::isDigit).take(2) }, stringResource(Res.string.pdf_redact_left_label), modifier = Modifier.weight(1f))
+                                            CalmTextField(redRight, { redRight = it.filter(Char::isDigit).take(3) }, stringResource(Res.string.pdf_redact_right_label), modifier = Modifier.weight(1f))
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            CalmTextField(redTop, { redTop = it.filter(Char::isDigit).take(2) }, stringResource(Res.string.pdf_redact_top_label), modifier = Modifier.weight(1f))
+                                            CalmTextField(redBottom, { redBottom = it.filter(Char::isDigit).take(3) }, stringResource(Res.string.pdf_redact_bottom_label), modifier = Modifier.weight(1f))
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            CalmSecondaryButton(
+                                                text = stringResource(Res.string.pdf_redact_add),
+                                                onClick = {
+                                                    val p = ((redPage.toIntOrNull() ?: 1) - 1).coerceAtLeast(0)
+                                                    val l = (redLeft.toIntOrNull() ?: 10).coerceIn(0, 99) / 100f
+                                                    val t = (redTop.toIntOrNull() ?: 20).coerceIn(0, 99) / 100f
+                                                    val r = (redRight.toIntOrNull() ?: 60).coerceIn(1, 100) / 100f
+                                                    val b = (redBottom.toIntOrNull() ?: 28).coerceIn(1, 100) / 100f
+                                                    onAddRedactionRect(RedactionRect(p, l, t, r, b))
+                                                },
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            if (state.redactions.isNotEmpty()) {
+                                                CalmSecondaryButton(
+                                                    text = stringResource(Res.string.pdf_redact_clear),
+                                                    onClick = onClearRedactions,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                            }
+                                        }
+                                        state.redactions.forEachIndexed { idx, rect ->
+                                            CalmFileRow(
+                                                fileName = stringResource(
+                                                    Res.string.pdf_redact_box_item,
+                                                    rect.pageIndex + 1,
+                                                    (rect.leftFraction * 100).toInt(),
+                                                    (rect.topFraction * 100).toInt(),
+                                                    (rect.rightFraction * 100).toInt(),
+                                                    (rect.bottomFraction * 100).toInt(),
+                                                ),
+                                                metadata = "",
+                                                onRemove = { onRemoveRedactionRect(idx) },
+                                            )
+                                        }
+                                        CalmPrimaryButton(
+                                            text = stringResource(Res.string.pdf_redact_cta),
+                                            enabled = state.singleFile != null && state.redactions.isNotEmpty() && !isRunning,
+                                            busy = isRunning,
+                                            onClick = { onRunRedact(unlockPassword) { unlockPassword = "" } },
+                                        )
+                                    }
+
+                                    PdfStudioTab.DOCX_TO_PDF -> {
+                                        Text(
+                                            text = stringResource(Res.string.pdf_docx_hint),
+                                            style = DrakduTheme.typography.bodySmall,
+                                            color = colors.textSecondary,
+                                        )
+                                        state.docxFile?.let { doc ->
+                                            CalmFileRow(
+                                                fileName = doc.displayName,
+                                                metadata = DiskPreflight.formatBytes(doc.sizeBytes),
+                                            )
+                                        }
+                                        CalmSecondaryButton(
+                                            text = stringResource(Res.string.pdf_docx_pick),
+                                            icon = CalmIcons.Plus,
+                                            onClick = onPickDocx,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        CalmPrimaryButton(
+                                            text = stringResource(Res.string.pdf_docx_cta),
+                                            enabled = state.docxFile != null && !isRunning,
+                                            busy = isRunning,
+                                            onClick = onRunDocxToPdf,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -906,5 +1348,34 @@ private fun QuickChip(
             modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
             maxLines = 1,
         )
+    }
+}
+
+@Composable
+private fun OrganizerMiniBtn(
+    icon: ImageVector,
+    cd: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = DrakduTheme.colors
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(10.dp),
+        color = colors.surfaceCard,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .then(if (enabled) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = cd,
+                tint = if (enabled) colors.textPrimary else colors.textSecondary.copy(alpha = 0.35f),
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }

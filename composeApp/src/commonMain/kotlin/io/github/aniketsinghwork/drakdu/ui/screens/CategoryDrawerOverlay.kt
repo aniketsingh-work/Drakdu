@@ -81,6 +81,14 @@ import io.github.aniketsinghwork.drakdu.resources.item_translate_short
 import io.github.aniketsinghwork.drakdu.resources.item_wikipedia
 import io.github.aniketsinghwork.drakdu.resources.item_wiktionary
 import io.github.aniketsinghwork.drakdu.resources.item_wikivoyage
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_docx
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_from_images
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_numbers
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_organize
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_redact
+import io.github.aniketsinghwork.drakdu.resources.pdf_tab_watermark
+import io.github.aniketsinghwork.drakdu.resources.photo_short
+import io.github.aniketsinghwork.drakdu.resources.survival_export_card_short
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
 import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
 import io.github.aniketsinghwork.drakdu.ui.components.iosPressScale
@@ -112,6 +120,7 @@ fun CategoryDrawerOverlay(
     onOpenNotes: (startOnChecklist: Boolean) -> Unit,
     onOpenAddModules: (ModuleFilter) -> Unit,
     onQuickOpenPdf: () -> Unit,
+    onExportEmergencyCard: () -> Unit = {},
 ) {
     val colors = DrakduTheme.colors
     val title = when (category) {
@@ -178,6 +187,27 @@ fun CategoryDrawerOverlay(
             },
             DrawerToolTile(CalmIcons.Lock, stringResource(Res.string.item_security_short)) {
                 onOpenPdfStudio(PdfStudioTab.SECURITY)
+            },
+            DrawerToolTile(CalmIcons.LibraryGrid, stringResource(Res.string.pdf_tab_organize)) {
+                onOpenPdfStudio(PdfStudioTab.ORGANIZE)
+            },
+            DrawerToolTile(CalmIcons.MapFold, stringResource(Res.string.pdf_tab_from_images)) {
+                onOpenPdfStudio(PdfStudioTab.FROM_IMAGES)
+            },
+            DrawerToolTile(CalmIcons.Compress, stringResource(Res.string.photo_short)) {
+                onOpenScreen(DrakduScreen.PHOTO_COMPRESS)
+            },
+            DrawerToolTile(CalmIcons.ScanText, stringResource(Res.string.pdf_tab_watermark)) {
+                onOpenPdfStudio(PdfStudioTab.WATERMARK)
+            },
+            DrawerToolTile(CalmIcons.Document, stringResource(Res.string.pdf_tab_numbers)) {
+                onOpenPdfStudio(PdfStudioTab.PAGE_NUMBERS)
+            },
+            DrawerToolTile(CalmIcons.Lock, stringResource(Res.string.pdf_tab_redact)) {
+                onOpenPdfStudio(PdfStudioTab.REDACT)
+            },
+            DrawerToolTile(CalmIcons.Document, stringResource(Res.string.pdf_tab_docx)) {
+                onOpenPdfStudio(PdfStudioTab.DOCX_TO_PDF)
             },
             DrawerToolTile(CalmIcons.FileDrop, stringResource(Res.string.item_open_pdf_short)) {
                 onClose()
@@ -262,6 +292,10 @@ fun CategoryDrawerOverlay(
             },
             DrawerToolTile(CalmIcons.Radio, stringResource(Res.string.item_radio_short)) {
                 onOpenArticle("sos-signals")
+            },
+            DrawerToolTile(CalmIcons.Document, stringResource(Res.string.survival_export_card_short)) {
+                onClose()
+                onExportEmergencyCard()
             },
             DrawerToolTile(CalmIcons.Plus, addLabel, isAddTile = true) {
                 onOpenAddModules(ModuleFilter.KNOWLEDGE)

@@ -38,6 +38,7 @@ import io.github.aniketsinghwork.drakdu.ui.screens.MergeScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.NetworkScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.NotesScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.PdfStudioScreen
+import io.github.aniketsinghwork.drakdu.ui.screens.PhotoCompressScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.QrToolScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.SecurityScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.SettingsScreen
@@ -115,6 +116,11 @@ fun DrakduApp(bridge: PlatformBridge) {
                         onOpenAddModules = viewModel::openAddModules,
                         onSearchChange = viewModel::setDrawerSearchQuery,
                         onQuickOpen = viewModel::pickQuickOpenFiles,
+                        onOpenPdfStudio = viewModel::openPdfStudio,
+                        onOpenArticle = viewModel::openArticle,
+                        onOpenNotes = viewModel::openNotes,
+                        onOpenConverter = viewModel::openConverter,
+                        onExportEmergencyCard = viewModel::exportEmergencyCardPdf,
                     )
                     DrakduScreen.LOCAL_AI -> LocalAiScreen(
                         onOpenScreen = viewModel::navigate,
@@ -157,6 +163,29 @@ fun DrakduApp(bridge: PlatformBridge) {
                         onRunExportImages = viewModel::runExportImages,
                         onRunUnlock = viewModel::runUnlock,
                         onRunLock = viewModel::runLock,
+                        onAddImagesForPdf = viewModel::pickImagesForPdf,
+                        onMoveImageForPdf = viewModel::moveImageForPdf,
+                        onRemoveImageForPdf = viewModel::removeImageForPdf,
+                        onSetImagesFit = viewModel::setImagesToPdfFit,
+                        onRunImagesToPdf = viewModel::runImagesToPdf,
+                        onMoveOrganizerPage = viewModel::moveOrganizerPage,
+                        onRotateOrganizerPage = viewModel::rotateOrganizerPage,
+                        onDeleteOrganizerPage = viewModel::deleteOrganizerPage,
+                        onRestoreOrganizerPages = viewModel::restoreOrganizerPages,
+                        onRunOrganizePages = viewModel::runOrganizePages,
+                        onPickDocx = viewModel::pickDocxFile,
+                        onSetWatermarkText = viewModel::setWatermarkText,
+                        onSetWatermarkRange = viewModel::setWatermarkRangeText,
+                        onSetPageNumPosition = viewModel::setPageNumPosition,
+                        onSetPageNumFormat = viewModel::setPageNumFormat,
+                        onSetPageNumSkipFirst = viewModel::setPageNumSkipFirst,
+                        onAddRedactionRect = viewModel::addRedactionRect,
+                        onRemoveRedactionRect = viewModel::removeRedactionRect,
+                        onClearRedactions = viewModel::clearRedactions,
+                        onRunWatermark = viewModel::runWatermark,
+                        onRunPageNumbers = viewModel::runPageNumbers,
+                        onRunRedact = viewModel::runRedact,
+                        onRunDocxToPdf = viewModel::runDocxToPdf,
                         onCancel = viewModel::cancelCurrentJob,
                         onSave = viewModel::saveActiveResult,
                         onContinueEditing = viewModel::continueEditingOutput,
@@ -187,8 +216,13 @@ fun DrakduApp(bridge: PlatformBridge) {
                         onDeleteChecklist = viewModel::deleteChecklistItem,
                         onResetChecklist = viewModel::resetChecklist,
                         onClearCompletedChecklist = viewModel::clearCompletedChecklist,
+                        onExportMarkdown = viewModel::exportNotesMarkdown,
+                        onImportMarkdown = viewModel::importNotesMarkdown,
+                        onExportEmergencyCard = viewModel::exportEmergencyCardPdf,
                     )
                     DrakduScreen.CONVERTER -> ConverterScreen(
+                        initialCategory = state.selectedUnitCategory,
+                        onSelectCategory = viewModel::setSelectedUnitCategory,
                         onBack = viewModel::navigateBack,
                     )
                     DrakduScreen.TEXT_TOOLS -> TextToolsScreen(
@@ -198,11 +232,28 @@ fun DrakduApp(bridge: PlatformBridge) {
                         onBack = viewModel::navigateBack,
                     )
                     DrakduScreen.QR_TOOL -> QrToolScreen(
+                        state = state,
                         onBack = viewModel::navigateBack,
+                        onSavePng = viewModel::saveQrPng,
                     )
                     DrakduScreen.FILE_TOOLS -> FileToolsScreen(
                         onBack = viewModel::navigateBack,
                         onPickAndHash = viewModel::pickAndHashFile,
+                    )
+                    DrakduScreen.PHOTO_COMPRESS -> PhotoCompressScreen(
+                        state = state,
+                        jobState = jobState,
+                        onBack = viewModel::navigateBack,
+                        onPickPhoto = viewModel::pickPhotoFile,
+                        onSetFormat = viewModel::setPhotoFormat,
+                        onSetPreset = viewModel::setPhotoPreset,
+                        onSetCustomWidth = viewModel::setPhotoCustomWidthText,
+                        onSetCustomHeight = viewModel::setPhotoCustomHeightText,
+                        onSetTargetKb = viewModel::setPhotoTargetKbText,
+                        onRunCompress = viewModel::runPhotoCompress,
+                        onCancel = viewModel::cancelCurrentJob,
+                        onSave = viewModel::saveActiveResult,
+                        onDiscard = viewModel::discardActiveResult,
                     )
                     DrakduScreen.MERGE -> MergeScreen(
                         state = state,
@@ -294,6 +345,7 @@ fun DrakduApp(bridge: PlatformBridge) {
                         onOpenNotes = viewModel::openNotes,
                         onOpenAddModules = viewModel::openAddModules,
                         onQuickOpenPdf = viewModel::pickQuickOpenFiles,
+                        onExportEmergencyCard = viewModel::exportEmergencyCardPdf,
                     )
                 }
             }

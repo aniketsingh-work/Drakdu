@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,9 +43,12 @@ import io.github.aniketsinghwork.drakdu.core.UnitDef
 import io.github.aniketsinghwork.drakdu.resources.Res
 import io.github.aniketsinghwork.drakdu.resources.cd_back
 import io.github.aniketsinghwork.drakdu.resources.converter_all_units
+import io.github.aniketsinghwork.drakdu.resources.converter_cat_area
+import io.github.aniketsinghwork.drakdu.resources.converter_cat_data
 import io.github.aniketsinghwork.drakdu.resources.converter_cat_length
 import io.github.aniketsinghwork.drakdu.resources.converter_cat_speed
 import io.github.aniketsinghwork.drakdu.resources.converter_cat_temp
+import io.github.aniketsinghwork.drakdu.resources.converter_cat_time
 import io.github.aniketsinghwork.drakdu.resources.converter_cat_volume
 import io.github.aniketsinghwork.drakdu.resources.converter_cat_weight
 import io.github.aniketsinghwork.drakdu.resources.converter_swap
@@ -63,10 +67,12 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun ConverterScreen(
+    initialCategory: UnitCategory = UnitCategory.LENGTH,
+    onSelectCategory: (UnitCategory) -> Unit = {},
     onBack: () -> Unit,
 ) {
     val colors = DrakduTheme.colors
-    var category by remember { mutableStateOf(UnitCategory.LENGTH) }
+    var category by remember(initialCategory) { mutableStateOf(initialCategory) }
     val units = UnitConverter.units(category)
     var fromId by remember(category) { mutableStateOf(units.first().id) }
     var toId by remember(category) { mutableStateOf(units.getOrElse(1) { units.first() }.id) }
@@ -118,17 +124,52 @@ fun ConverterScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                IosSegmentedPill(
-                    options = listOf(
-                        UnitCategory.LENGTH to stringResource(Res.string.converter_cat_length),
-                        UnitCategory.WEIGHT to stringResource(Res.string.converter_cat_weight),
-                        UnitCategory.TEMPERATURE to stringResource(Res.string.converter_cat_temp),
-                        UnitCategory.VOLUME to stringResource(Res.string.converter_cat_volume),
-                        UnitCategory.SPEED to stringResource(Res.string.converter_cat_speed),
-                    ),
-                    selected = category,
-                    onSelect = { category = it },
+                val categories = listOf(
+                    UnitCategory.LENGTH to stringResource(Res.string.converter_cat_length),
+                    UnitCategory.WEIGHT to stringResource(Res.string.converter_cat_weight),
+                    UnitCategory.TEMPERATURE to stringResource(Res.string.converter_cat_temp),
+                    UnitCategory.VOLUME to stringResource(Res.string.converter_cat_volume),
+                    UnitCategory.SPEED to stringResource(Res.string.converter_cat_speed),
+                    UnitCategory.DATA_SIZE to stringResource(Res.string.converter_cat_data),
+                    UnitCategory.TIME to stringResource(Res.string.converter_cat_time),
+                    UnitCategory.AREA to stringResource(Res.string.converter_cat_area),
                 )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    categories.forEach { (cat, label) ->
+                        val selected = cat == category
+                        Surface(
+                            onClick = {
+                                category = cat
+                                onSelectCategory(cat)
+                            },
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (selected) colors.primary else colors.surfaceSubtle,
+                            border = BorderStroke(0.5.dp, if (selected) colors.primary else colors.hairline),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .pointerHoverIcon(PointerIcon.Hand),
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = DrakduTheme.typography.caption.copy(
+                                        fontSize = 13.sp,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                    ),
+                                    color = if (selected) colors.onPrimary else colors.textSecondary,
+                                )
+                            }
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(18.dp))
 

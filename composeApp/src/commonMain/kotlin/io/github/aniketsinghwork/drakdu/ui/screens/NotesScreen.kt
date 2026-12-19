@@ -58,12 +58,17 @@ import io.github.aniketsinghwork.drakdu.resources.checklist_reset
 import io.github.aniketsinghwork.drakdu.resources.notes_action_save
 import io.github.aniketsinghwork.drakdu.resources.notes_empty
 import io.github.aniketsinghwork.drakdu.resources.notes_empty_hint
+import io.github.aniketsinghwork.drakdu.resources.notes_export_md
+import io.github.aniketsinghwork.drakdu.resources.notes_import_md
 import io.github.aniketsinghwork.drakdu.resources.notes_new_body
 import io.github.aniketsinghwork.drakdu.resources.notes_new_title
 import io.github.aniketsinghwork.drakdu.resources.notes_search_placeholder
 import io.github.aniketsinghwork.drakdu.resources.notes_tab_checklist
 import io.github.aniketsinghwork.drakdu.resources.notes_tab_notes
 import io.github.aniketsinghwork.drakdu.resources.notes_title
+import io.github.aniketsinghwork.drakdu.resources.survival_export_card
+import io.github.aniketsinghwork.drakdu.ui.components.CalloutTone
+import io.github.aniketsinghwork.drakdu.ui.components.CalmCallout
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
 import io.github.aniketsinghwork.drakdu.ui.components.CalmPrimaryButton
 import io.github.aniketsinghwork.drakdu.ui.components.CalmSecondaryButton
@@ -91,6 +96,9 @@ fun NotesScreen(
     onDeleteChecklist: (String) -> Unit,
     onResetChecklist: () -> Unit,
     onClearCompletedChecklist: () -> Unit,
+    onExportMarkdown: () -> Unit,
+    onImportMarkdown: () -> Unit,
+    onExportEmergencyCard: () -> Unit,
 ) {
     val colors = DrakduTheme.colors
     var activeTab by remember(state.openNotesOnChecklist) {
@@ -140,6 +148,33 @@ fun NotesScreen(
                     ),
                     color = colors.textPrimary,
                 )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                state.notice?.let {
+                    CalmCallout(it.localizedText(), CalloutTone.POSITIVE)
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+                state.error?.let {
+                    CalmCallout(it.localizedText(), CalloutTone.ERROR)
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CalmSecondaryButton(
+                        text = stringResource(Res.string.notes_import_md),
+                        onClick = onImportMarkdown,
+                        modifier = Modifier.weight(1f),
+                    )
+                    CalmSecondaryButton(
+                        text = stringResource(Res.string.notes_export_md),
+                        onClick = onExportMarkdown,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -432,6 +467,11 @@ fun NotesScreen(
                         }
                     }
 
+                    Spacer(modifier = Modifier.height(12.dp))
+                    CalmPrimaryButton(
+                        text = stringResource(Res.string.survival_export_card),
+                        onClick = onExportEmergencyCard,
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),

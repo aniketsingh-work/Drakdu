@@ -1,5 +1,7 @@
 package io.github.aniketsinghwork.drakdu.android
 
+import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -9,21 +11,27 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import io.github.aniketsinghwork.drakdu.platform.AndroidBackInterceptor
 import io.github.aniketsinghwork.drakdu.AndroidDeviceProbe
+import io.github.aniketsinghwork.drakdu.AndroidPackBlobStore
 import io.github.aniketsinghwork.drakdu.AndroidPdfEngine
+import io.github.aniketsinghwork.drakdu.AndroidPhotoEngine
 import io.github.aniketsinghwork.drakdu.AndroidScratchStorage
 import io.github.aniketsinghwork.drakdu.DrakduApp
 import io.github.aniketsinghwork.drakdu.SharedPrefsKeyValueStore
 import io.github.aniketsinghwork.drakdu.core.DeviceProfile
 import io.github.aniketsinghwork.drakdu.core.KeyValueStore
+import io.github.aniketsinghwork.drakdu.core.PackBlobStore
 import io.github.aniketsinghwork.drakdu.core.PdfEngine
 import io.github.aniketsinghwork.drakdu.core.PdfOutputFile
+import io.github.aniketsinghwork.drakdu.core.PhotoEngine
 import io.github.aniketsinghwork.drakdu.core.PickedFile
 import io.github.aniketsinghwork.drakdu.core.ScratchStorage
 import io.github.aniketsinghwork.drakdu.platform.PlatformBridge
 import io.github.aniketsinghwork.drakdu.platform.SaveResult
+import io.github.aniketsinghwork.drakdu.platform.mimeTypeForFileName
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,13 +42,30 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.coroutines.resume
 
+private data class SaveDocRequest(val suggestedName: String, val mimeType: String)
+
+private class CreateDocumentWithMimeContract : ActivityResultContract<SaveDocRequest, Uri?>() {
+    override fun createIntent(context: Context, input: SaveDocRequest): Intent =
+        Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = input.mimeType
+            putExtra(Intent.EXTRA_TITLE, input.suggestedName)
+        }
+
+    override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
+        if (resultCode == Activity.RESULT_OK) intent?.data else null
+}
+
 class MainActivity : ComponentActivity() {
 
     private var pendingPick: CancellableContinuation<List<PickedFile>>? = null
     private var pendingPackPick: CancellableContinuation<PickedFile?>? = null
+    private var pendingTextPick: CancellableContinuation<PickedFile?>? = null
+    private var pendingDocxPick: CancellableContinuation<PickedFile?>? = null
     private var pendingAnyPick: CancellableContinuation<PickedFile?>? = null
     private var pendingImagePick: CancellableContinuation<List<PickedFile>>? = null
     private var pendingSaveSingle: Pair<PdfOutputFile, CancellableContinuation<SaveResult>>? = null
+    private var pendingSaveBytes: Triple<String, ByteArray, CancellableContinuation<SaveResult>>? = null
     private var pendingSaveTree: Pair<List<PdfOutputFile>, CancellableContinuation<SaveResult>>? = null
 
     private val incomingFlow = MutableStateFlow<List<PickedFile>>(emptyList())
@@ -49,6 +74,20 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         val cont = pendingPackPick.also { pendingPackPick = null } ?: return@registerForActivityResult
+        cont.resume(uri?.let { AndroidDeviceProbe.resolvePickedFile(this, it) })
+    }
+
+    private val pickTextLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val cont = pendingTextPick.also { pendingTextPick = null } ?: return@registerForActivityResult
+        cont.resume(uri?.let { AndroidDeviceProbe.resolvePickedFile(this, it) })
+    }
+
+    private val pickDocxLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val cont = pendingDocxPick.also { pendingDocxPick = null } ?: return@registerForActivityResult
         cont.resume(uri?.let { AndroidDeviceProbe.resolvePickedFile(this, it) })
     }
 
@@ -92,10 +131,27 @@ class MainActivity : ComponentActivity() {
     }
 
     private val createDocumentLauncher = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("application/pdf"),
+        CreateDocumentWithMimeContract(),
     ) { uri ->
-        val pending = pendingSaveSingle.also { pendingSaveSingle = null } ?: return@registerForActivityResult
-        val (output, cont) = pending
+        val pendingSingle = pendingSaveSingle.also { pendingSaveSingle = null }
+        val pendingBytes = pendingSaveBytes.also { pendingSaveBytes = null }
+        if (pendingBytes != null) {
+            val (name, bytes, cont) = pendingBytes
+            if (uri == null) {
+                cont.resume(SaveResult.Cancelled)
+                return@registerForActivityResult
+            }
+            val ok = runCatching {
+                contentResolver.openOutputStream(uri)?.use { out -> out.write(bytes) }
+                    ?: error("Output stream unavailable")
+            }
+            cont.resume(
+                if (ok.isSuccess) SaveResult.Saved(1, name)
+                else SaveResult.Failed(ok.exceptionOrNull()?.message ?: "Write error"),
+            )
+            return@registerForActivityResult
+        }
+        val (output, cont) = pendingSingle ?: return@registerForActivityResult
         if (uri == null) {
             cont.resume(SaveResult.Cancelled)
             return@registerForActivityResult
@@ -130,7 +186,7 @@ class MainActivity : ComponentActivity() {
                 val created = DocumentsContract.createDocument(
                     contentResolver,
                     parentDocUri,
-                    "application/pdf",
+                    mimeTypeForFileName(output.suggestedName),
                     output.suggestedName,
                 ) ?: error("Could not create ${output.suggestedName}")
                 contentResolver.openOutputStream(created)?.use { out ->
@@ -170,7 +226,9 @@ class MainActivity : ComponentActivity() {
             override val deviceProfile: DeviceProfile = AndroidDeviceProbe.profile(appCtx)
             override val scratchStorage: ScratchStorage = AndroidScratchStorage(appCtx)
             override val preferences: KeyValueStore = SharedPrefsKeyValueStore(appCtx)
+            override val packBlobStore: PackBlobStore = AndroidPackBlobStore(appCtx)
             override val pdfEngine: PdfEngine = AndroidPdfEngine(appCtx)
+            override val photoEngine: PhotoEngine = AndroidPhotoEngine(appCtx)
             override val reducedMotion: Boolean
                 get() = AndroidDeviceProbe.reducedMotion(appCtx)
             override val incomingFiles: StateFlow<List<PickedFile>> = incomingFlow.asStateFlow()
@@ -286,6 +344,38 @@ class MainActivity : ComponentActivity() {
                     }.getOrDefault(false)
                 }
 
+            override suspend fun pickTextFile(): PickedFile? =
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine { cont ->
+                        pendingTextPick = cont
+                        pickTextLauncher.launch(arrayOf("text/markdown", "text/plain", "*/*"))
+                        cont.invokeOnCancellation { pendingTextPick = null }
+                    }
+                }
+
+            override suspend fun pickDocxFile(): PickedFile? =
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine { cont ->
+                        pendingDocxPick = cont
+                        pickDocxLauncher.launch(
+                            arrayOf(
+                                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                "*/*",
+                            ),
+                        )
+                        cont.invokeOnCancellation { pendingDocxPick = null }
+                    }
+                }
+
+            override suspend fun saveBytesFile(suggestedName: String, mimeType: String, bytes: ByteArray): SaveResult =
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine<SaveResult> { cont ->
+                        pendingSaveBytes = Triple(suggestedName, bytes, cont)
+                        createDocumentLauncher.launch(SaveDocRequest(suggestedName, mimeType))
+                        cont.invokeOnCancellation { pendingSaveBytes = null }
+                    }
+                }
+
             override suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult =
                 withContext(Dispatchers.Main) {
                     if (outputs.isEmpty()) return@withContext SaveResult.Cancelled
@@ -293,7 +383,9 @@ class MainActivity : ComponentActivity() {
                         if (outputs.size == 1) {
                             val single = outputs.first()
                             pendingSaveSingle = single to cont
-                            createDocumentLauncher.launch(single.suggestedName)
+                            createDocumentLauncher.launch(
+                                SaveDocRequest(single.suggestedName, mimeTypeForFileName(single.suggestedName)),
+                            )
                             cont.invokeOnCancellation { pendingSaveSingle = null }
                         } else {
                             pendingSaveTree = outputs to cont

@@ -2,6 +2,7 @@ package io.github.aniketsinghwork.drakdu
 
 import io.github.aniketsinghwork.drakdu.core.DeviceProfile
 import io.github.aniketsinghwork.drakdu.core.KeyValueStore
+import io.github.aniketsinghwork.drakdu.core.PackBlobStore
 import io.github.aniketsinghwork.drakdu.core.ScratchStorage
 import java.io.File
 import java.lang.management.ManagementFactory
@@ -66,6 +67,32 @@ class FileScratchStorage(rootDir: File) : ScratchStorage {
             if (f.isFile) total += f.length()
         }
         return total
+    }
+}
+
+class FilePackBlobStore(private val rootDir: File) : PackBlobStore {
+    init {
+        rootDir.mkdirs()
+    }
+
+    private fun targetFile(packId: String): File {
+        val safe = packId.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val file = File(rootDir, "$safe.articles.json").canonicalFile
+        val rootCanonical = rootDir.canonicalFile
+        require(file.parentFile == rootCanonical) { "Unsafe pack path" }
+        return file
+    }
+
+    override fun writePayload(packId: String, payloadJson: String) {
+        rootDir.mkdirs()
+        targetFile(packId).writeText(payloadJson, Charsets.UTF_8)
+    }
+
+    override fun readPayload(packId: String): String? =
+        runCatching { targetFile(packId).takeIf { it.isFile }?.readText(Charsets.UTF_8) }.getOrNull()
+
+    override fun deletePayload(packId: String) {
+        runCatching { targetFile(packId).delete() }
     }
 }
 

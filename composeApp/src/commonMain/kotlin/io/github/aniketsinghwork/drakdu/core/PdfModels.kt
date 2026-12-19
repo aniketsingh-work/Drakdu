@@ -149,3 +149,86 @@ object PdfFileNames {
         return "${safeStem}${suffix}.pdf"
     }
 }
+
+/**
+ * Represents one page entry inside the per-page PDF Organizer.
+ * [sourceIndex] is 0-based inside the source PDF.
+ */
+data class PageEdit(
+    val sourceIndex: Int,
+    val rotationDeltaDegrees: Int = 0,
+)
+
+enum class ImagePdfFit {
+    FIT_A4,
+    ORIGINAL_SIZE,
+}
+
+data class EmergencyCardSection(
+    val heading: String,
+    val lines: List<String>,
+)
+
+data class EmergencyCardContent(
+    val title: String,
+    val subtitle: String,
+    val checklistHeading: String,
+    val checklistLines: List<String>,
+    val referenceSections: List<EmergencyCardSection>,
+)
+
+data class WatermarkOptions(
+    val text: String,
+    val opacity: Float = 0.2f,
+    val fontSize: Float = 44f,
+    val angleDegrees: Float = 40f,
+    val pageRangeText: String = "",
+)
+
+enum class PageNumberPosition {
+    BOTTOM_CENTER,
+    BOTTOM_END,
+    TOP_CENTER,
+    TOP_END,
+}
+
+enum class PageNumberFormat {
+    NUMBER_ONLY,
+    X_OF_N,
+    PAGE_X_OF_N,
+}
+
+data class PageNumberOptions(
+    val position: PageNumberPosition = PageNumberPosition.BOTTOM_CENTER,
+    val format: PageNumberFormat = PageNumberFormat.PAGE_X_OF_N,
+    val startNumber: Int = 1,
+    val skipFirstPage: Boolean = false,
+    val fontSize: Float = 10f,
+)
+
+/**
+ * Normalized redaction rectangle (0f..1f, origin = top-left of the page as visually displayed).
+ * Applied by flattening each redacted page to a bitmap with opaque black pixels burned in,
+ * so underlying text and images inside the region are irreversibly removed.
+ */
+data class RedactionRect(
+    val pageIndex: Int,
+    val leftFraction: Float,
+    val topFraction: Float,
+    val rightFraction: Float,
+    val bottomFraction: Float,
+)
+
+enum class DocxBlockKind {
+    HEADING_1,
+    HEADING_2,
+    PARAGRAPH,
+    BULLET,
+    TABLE_ROW,
+}
+
+data class DocxBlock(
+    val kind: DocxBlockKind,
+    val text: String,
+    val bold: Boolean = false,
+)

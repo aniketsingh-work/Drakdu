@@ -1,5 +1,6 @@
 package io.github.aniketsinghwork.drakdu.core
 
+import io.github.aniketsinghwork.drakdu.platform.secureRandomBytes
 import kotlin.math.ceil
 import kotlin.random.Random
 
@@ -206,7 +207,7 @@ object TextUtilities {
         length: Int = 18,
         includeNumbers: Boolean = true,
         includeSymbols: Boolean = true,
-        random: Random = Random.Default,
+        random: Random? = null,
     ): String {
         val safeLen = length.coerceIn(6, 48)
         val letters = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -217,7 +218,21 @@ object TextUtilities {
             if (includeNumbers) append(digits)
             if (includeSymbols) append(symbols)
         }
-        val chars = CharArray(safeLen) { pool[random.nextInt(pool.length)] }
+        val chars = if (random != null) {
+            CharArray(safeLen) { pool[random.nextInt(pool.length)] }
+        } else {
+            val bound = pool.length
+            val limit = 256 - (256 % bound)
+            CharArray(safeLen) {
+                var value: Int
+                do {
+                    val sample = secureRandomBytes(1)
+                    value = sample[0].toInt() and 0xFF
+                    sample[0] = 0
+                } while (value >= limit)
+                pool[value % bound]
+            }
+        }
         val result = chars.concatToString()
         chars.fill('\u0000')
         return result

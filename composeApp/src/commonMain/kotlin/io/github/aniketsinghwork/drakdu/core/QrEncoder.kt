@@ -329,4 +329,160 @@ object QrEncoder {
         fun esc(s: String) = s.replace("\\", "\\\\").replace(";", "\\;").replace(":", "\\:")
         return "WIFI:T:$security;S:${esc(ssid)};P:${esc(password)};;"
     }
+
+    /**
+     * Compact vCard 3.0 payload that fits comfortably inside QR versions 1–6.
+     */
+    fun vCardPayload(
+        fullName: String,
+        phone: String = "",
+        email: String = "",
+        org: String = "",
+    ): String {
+        fun cleanLine(raw: String): String = raw
+            .replace(Regex("[\\r\\n]+"), " ")
+            .trim()
+        fun escText(raw: String): String = cleanLine(raw)
+            .replace("\\", "\\\\")
+            .replace(";", "\\;")
+            .replace(",", "\\,")
+        fun cleanToken(raw: String): String = raw
+            .replace("\r", "")
+            .replace("\n", "")
+            .trim()
+        return buildString {
+            append("BEGIN:VCARD\nVERSION:3.0\n")
+            append("FN:").append(escText(fullName)).append('\n')
+            if (org.isNotBlank()) append("ORG:").append(escText(org)).append('\n')
+            if (phone.isNotBlank()) append("TEL:").append(cleanToken(phone)).append('\n')
+            if (email.isNotBlank()) append("EMAIL:").append(cleanToken(email)).append('\n')
+            append("END:VCARD")
+        }
+    }
+
+    /**
+     * Zero-dependency pure-Kotlin PNG encoder (8-bit RGB, zlib stored DEFLATE blocks)
+     * so QR export produces identical crisp PNG bytes on Android, Desktop, and iOS.
+     */
+    fun toPngBytes(matrix: QrMatrix, scale: Int = 12, quietZone: Int = 4): ByteArray {
+        val safeScale = scale.coerceIn(4, 24)
+        val safeQuiet = quietZone.coerceIn(1, 8)
+        val dim = (matrix.size + safeQuiet * 2) * safeScale
+
+        // Grayscale (color type 0, 8-bit) keeps QR PNG tiny without extra dependencies.
+        val rowLen = 1 + dim
+        val raw = ByteArray(rowLen * dim)
+        for (y in 0 until dim) {
+            val rowOff = y * rowLen
+            raw[rowOff] = 0 // filter type 0 (None)
+            val modY = y / safeScale - safeQuiet
+            for (x in 0 until dim) {
+                val modX = x / safeScale - safeQuiet
+                val isDark = modY in 0 until matrix.size &&
+                    modX in 0 until matrix.size &&
+                    matrix.get(modY, modX)
+                raw[rowOff + 1 + x] = if (isDark) 0x11.toByte() else 0xFF.toByte()
+            }
+        }
+
+        val zlib = wrapZlibStored(raw)
+        val ihdr = ByteArray(13).apply {
+            writeIntBE(this, 0, dim)
+            writeIntBE(this, 4, dim)
+            this[8] = 8 // bit depth
+            this[9] = 0 // color type: grayscale
+            this[10] = 0 // compression
+            this[11] = 0 // filter
+            this[12] = 0 // interlace
+        }
+
+        val signature = byteArrayOf(
+            0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+        )
+        val out = ArrayList<Byte>(signature.size + zlib.size + 64)
+        fun append(bytes: ByteArray) { for (b in bytes) out.add(b) }
+        append(signature)
+        append(pngChunk("IHDR", ihdr))
+        append(pngChunk("IDAT", zlib))
+        append(pngChunk("IEND", ByteArray(0)))
+        return out.toByteArray()
+    }
+
+    private fun wrapZlibStored(data: ByteArray): ByteArray {
+        val maxBlock = 65535
+        val blockCount = ((data.size + maxBlock - 1) / maxBlock).coerceAtLeast(1)
+        val out = ByteArray(2 + data.size + blockCount * 5 + 4)
+        var pos = 0
+        out[pos++] = 0x78 // CMF
+        out[pos++] = 0x01 // FLG (check bits valid for 0x7801 % 31 == 0)
+
+        var offset = 0
+        var remaining = data.size
+        while (true) {
+            val len = minOf(remaining, maxBlock)
+            val isLast = remaining <= maxBlock
+            out[pos++] = if (isLast) 0x01 else 0x00
+            out[pos++] = (len and 0xFF).toByte()
+            out[pos++] = ((len ushr 8) and 0xFF).toByte()
+            val nlen = len.inv() and 0xFFFF
+            out[pos++] = (nlen and 0xFF).toByte()
+            out[pos++] = ((nlen ushr 8) and 0xFF).toByte()
+            if (len > 0) {
+                data.copyInto(out, pos, offset, offset + len)
+                pos += len
+                offset += len
+                remaining -= len
+            }
+            if (isLast) break
+        }
+
+        writeIntBE(out, pos, adler32(data))
+        return out
+    }
+
+    private fun pngChunk(type: String, data: ByteArray): ByteArray {
+        val typeBytes = type.encodeToByteArray()
+        val buf = ByteArray(4 + 4 + data.size + 4)
+        writeIntBE(buf, 0, data.size)
+        typeBytes.copyInto(buf, 4)
+        data.copyInto(buf, 8)
+        val crc = crc32(buf, 4, 4 + data.size)
+        writeIntBE(buf, 8 + data.size, crc)
+        return buf
+    }
+
+    private fun writeIntBE(buf: ByteArray, offset: Int, value: Int) {
+        buf[offset] = ((value ushr 24) and 0xFF).toByte()
+        buf[offset + 1] = ((value ushr 16) and 0xFF).toByte()
+        buf[offset + 2] = ((value ushr 8) and 0xFF).toByte()
+        buf[offset + 3] = (value and 0xFF).toByte()
+    }
+
+    private fun adler32(data: ByteArray): Int {
+        var s1 = 1
+        var s2 = 0
+        for (b in data) {
+            s1 = (s1 + (b.toInt() and 0xFF)) % 65521
+            s2 = (s2 + s1) % 65521
+        }
+        return (s2 shl 16) or s1
+    }
+
+    private val CRC_TABLE: IntArray by lazy {
+        IntArray(256) { n ->
+            var c = n
+            repeat(8) {
+                c = if ((c and 1) != 0) -0x12477ce0 xor (c ushr 1) else c ushr 1
+            }
+            c
+        }
+    }
+
+    private fun crc32(buf: ByteArray, offset: Int, length: Int): Int {
+        var c = -1
+        for (i in offset until offset + length) {
+            c = CRC_TABLE[(c xor buf[i].toInt()) and 0xFF] xor (c ushr 8)
+        }
+        return c.inv()
+    }
 }
