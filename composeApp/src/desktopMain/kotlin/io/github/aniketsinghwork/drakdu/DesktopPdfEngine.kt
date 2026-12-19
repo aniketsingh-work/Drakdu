@@ -729,4 +729,119 @@ class DesktopPdfEngine : PdfEngine {
         }
         return rgb
     }
+
+    override suspend fun renderPagePreview(
+        file: PickedFile,
+        pageIndex: Int,
+        maxWidthPx: Int,
+        workDir: String,
+        password: PasswordChars?,
+    ): ByteArray? = withContext(Dispatchers.IO) {
+        val src = File(file.uriOrPath)
+        if (!src.isFile) return@withContext null
+        runCatching {
+            loadDocument(src, workDir, password).use { doc ->
+                if (pageIndex !in 0 until doc.numberOfPages) return@withContext null
+                val renderer = PDFRenderer(doc)
+                val dpi = if (maxWidthPx <= 320) 48f else 132f
+                val img = downscaleIfNeeded(renderer.renderImageWithDPI(pageIndex, dpi, ImageType.RGB), maxWidthPx)
+                val baos = java.io.ByteArrayOutputStream()
+                javax.imageio.ImageIO.write(img, "png", baos)
+                baos.toByteArray()
+            }
+        }.getOrNull()
+    }
+
+    override suspend fun rotate(
+        file: PickedFile,
+        degrees: Int,
+        jobId: String,
+        workDir: String,
+        outputDir: String,
+        password: PasswordChars?,
+        onProgress: (JobProgress) -> Unit,
+    ): PdfOperationResult = withContext(Dispatchers.IO) {
+        onProgress(JobProgress(0.15f, JobStage.READING))
+        val src = sourceFile(file)
+        val outDir = File(outputDir).apply { mkdirs() }
+        val suggested = PdfFileNames.withSuffix(file.displayName, "_rotated")
+        val outFile = File(outDir, suggested)
+        var pageCount = 0
+        loadDocument(src, workDir, password).use { doc ->
+            pageCount = doc.numberOfPages
+            val delta = ((degrees % 360) + 360) % 360
+            for (i in 0 until pageCount) {
+                currentCoroutineContext().ensureActive()
+                val p = doc.getPage(i)
+                p.rotation = (p.rotation + delta) % 360
+                onProgress(JobProgress(0.2f + 0.65f * ((i + 1).toFloat() / max(pageCount, 1)), JobStage.PROCESSING, i + 1, pageCount))
+            }
+            doc.isAllSecurityToBeRemoved = true
+            onProgress(JobProgress(0.92f, JobStage.WRITING))
+            doc.save(outFile)
+        }
+        onProgress(JobProgress(1f, JobStage.CLEANING_UP))
+        PdfOperationResult(
+            jobId = jobId,
+            toolId = "rotate",
+            outputs = listOf(PdfOutputFile(outFile.absolutePath, suggested, outFile.length(), pageCount)),
+            inputTotalBytes = src.length(),
+            outputTotalBytes = outFile.length(),
+        )
+    }
+
+    override suspend fun extractText(
+        file: PickedFile,
+        workDir: String,
+        password: PasswordChars?,
+    ): String = withContext(Dispatchers.IO) {
+        val src = sourceFile(file)
+        loadDocument(src, workDir, password).use { doc ->
+            org.apache.pdfbox.text.PDFTextStripper().getText(doc).trim()
+        }
+    }
+
+    override suspend fun exportImages(
+        file: PickedFile,
+        jobId: String,
+        workDir: String,
+        outputDir: String,
+        tier: DeviceTier,
+        password: PasswordChars?,
+        onProgress: (JobProgress) -> Unit,
+    ): PdfOperationResult = withContext(Dispatchers.IO) {
+        onProgress(JobProgress(0.1f, JobStage.READING))
+        val src = sourceFile(file)
+        val outDir = File(outputDir).apply { mkdirs() }
+        val dpi = when (tier) {
+            DeviceTier.LITE -> 110f
+            DeviceTier.BALANCED -> 150f
+            DeviceTier.PRO -> 180f
+        }
+        val outputs = mutableListOf<PdfOutputFile>()
+        val stem = file.displayName.substringBeforeLast('.').ifBlank { "page" }
+        var totalOut = 0L
+        loadDocument(src, workDir, password).use { doc ->
+            val count = doc.numberOfPages.coerceAtMost(40)
+            val renderer = PDFRenderer(doc)
+            for (i in 0 until count) {
+                currentCoroutineContext().ensureActive()
+                val img = renderer.renderImageWithDPI(i, dpi, ImageType.RGB)
+                val name = "${stem}_page_${i + 1}.png"
+                val outFile = File(outDir, name)
+                javax.imageio.ImageIO.write(img, "png", outFile)
+                totalOut += outFile.length()
+                outputs.add(PdfOutputFile(outFile.absolutePath, name, outFile.length(), 1))
+                onProgress(JobProgress(0.15f + 0.8f * ((i + 1).toFloat() / max(count, 1)), JobStage.PROCESSING, i + 1, count))
+            }
+        }
+        onProgress(JobProgress(1f, JobStage.CLEANING_UP))
+        PdfOperationResult(
+            jobId = jobId,
+            toolId = "pdf_to_images",
+            outputs = outputs,
+            inputTotalBytes = src.length(),
+            outputTotalBytes = totalOut,
+        )
+    }
 }

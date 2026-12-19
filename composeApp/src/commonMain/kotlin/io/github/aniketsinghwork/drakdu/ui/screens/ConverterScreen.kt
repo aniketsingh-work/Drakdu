@@ -2,7 +2,6 @@ package io.github.aniketsinghwork.drakdu.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,8 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +41,7 @@ import io.github.aniketsinghwork.drakdu.core.UnitConverter
 import io.github.aniketsinghwork.drakdu.core.UnitDef
 import io.github.aniketsinghwork.drakdu.resources.Res
 import io.github.aniketsinghwork.drakdu.resources.cd_back
+import io.github.aniketsinghwork.drakdu.resources.converter_all_units
 import io.github.aniketsinghwork.drakdu.resources.converter_cat_length
 import io.github.aniketsinghwork.drakdu.resources.converter_cat_speed
 import io.github.aniketsinghwork.drakdu.resources.converter_cat_temp
@@ -54,11 +53,13 @@ import io.github.aniketsinghwork.drakdu.resources.converter_value_label
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
 import io.github.aniketsinghwork.drakdu.ui.components.CalmTextField
 import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
+import io.github.aniketsinghwork.drakdu.ui.components.IosSegmentedPill
 import io.github.aniketsinghwork.drakdu.ui.theme.DrakduTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Instant zero-dependency offline Unit Converter for survival & everyday use.
+ * Instant offline Unit Converter with uniform sliding category pill,
+ * quick-value preset chips, and live ALL-units comparison preview table.
  */
 @Composable
 fun ConverterScreen(
@@ -117,53 +118,21 @@ fun ConverterScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Category filter strip
-                val categories = listOf(
-                    UnitCategory.LENGTH to stringResource(Res.string.converter_cat_length),
-                    UnitCategory.WEIGHT to stringResource(Res.string.converter_cat_weight),
-                    UnitCategory.TEMPERATURE to stringResource(Res.string.converter_cat_temp),
-                    UnitCategory.VOLUME to stringResource(Res.string.converter_cat_volume),
-                    UnitCategory.SPEED to stringResource(Res.string.converter_cat_speed),
+                IosSegmentedPill(
+                    options = listOf(
+                        UnitCategory.LENGTH to stringResource(Res.string.converter_cat_length),
+                        UnitCategory.WEIGHT to stringResource(Res.string.converter_cat_weight),
+                        UnitCategory.TEMPERATURE to stringResource(Res.string.converter_cat_temp),
+                        UnitCategory.VOLUME to stringResource(Res.string.converter_cat_volume),
+                        UnitCategory.SPEED to stringResource(Res.string.converter_cat_speed),
+                    ),
+                    selected = category,
+                    onSelect = { category = it },
                 )
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = colors.surfaceSubtle,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(3.dp),
-                    ) {
-                        categories.forEach { (cat, label) ->
-                            val selected = cat == category
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(if (selected) colors.surfaceCard else Color.Transparent)
-                                    .clickable { category = cat }
-                                    .pointerHoverIcon(PointerIcon.Hand)
-                                    .padding(vertical = 8.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = DrakduTheme.typography.caption.copy(
-                                        fontSize = 12.sp,
-                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                    ),
-                                    color = if (selected) colors.textPrimary else colors.textSecondary,
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                    }
-                }
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                // Big calm result readout
+                // Main Conversion Card
                 Surface(
                     shape = RoundedCornerShape(22.dp),
                     color = colors.surfaceCard,
@@ -180,7 +149,37 @@ fun ConverterScreen(
                             ),
                             color = colors.primary,
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // Quick preset chips (zero tedious typing)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            listOf("1", "5", "10", "50", "100").forEach { preset ->
+                                val active = inputText == preset
+                                Surface(
+                                    onClick = { inputText = preset },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = if (active) colors.primaryContainer else colors.surfaceSubtle,
+                                    modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
+                                ) {
+                                    Text(
+                                        text = preset,
+                                        style = DrakduTheme.typography.caption.copy(
+                                            fontSize = 12.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        ),
+                                        color = if (active) colors.primary else colors.textSecondary,
+                                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -218,10 +217,68 @@ fun ConverterScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
                         UnitChipRow(units = units, selectedId = fromId, onSelect = { fromId = it })
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         UnitChipRow(units = units, selectedId = toId, onSelect = { toId = it })
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Live ALL-units comparison preview table
+                Text(
+                    text = stringResource(Res.string.converter_all_units).uppercase(),
+                    style = DrakduTheme.typography.caption.copy(
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.8.sp,
+                    ),
+                    color = colors.textSecondary,
+                    modifier = Modifier.padding(start = 6.dp, bottom = 8.dp),
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = colors.surfaceCard,
+                    border = BorderStroke(0.5.dp, colors.hairline),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        units.forEachIndexed { idx, unit ->
+                            val converted = UnitConverter.convert(numeric, category, fromId, unit.id)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = unit.label,
+                                    style = DrakduTheme.typography.body.copy(
+                                        fontSize = 15.sp,
+                                        fontWeight = if (unit.id == toId) FontWeight.SemiBold else FontWeight.Normal,
+                                    ),
+                                    color = if (unit.id == toId) colors.primary else colors.textSecondary,
+                                )
+                                Text(
+                                    text = UnitConverter.formatValue(converted),
+                                    style = DrakduTheme.typography.body.copy(
+                                        fontSize = 15.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    ),
+                                    color = colors.textPrimary,
+                                )
+                            }
+                            if (idx < units.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(start = 16.dp),
+                                    thickness = 0.5.dp,
+                                    color = colors.hairline,
+                                )
+                            }
+                        }
                     }
                 }
             }

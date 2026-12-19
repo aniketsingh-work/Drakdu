@@ -25,6 +25,7 @@ import io.github.aniketsinghwork.drakdu.core.PdfInspectInfo
 import io.github.aniketsinghwork.drakdu.core.PdfOperationResult
 import io.github.aniketsinghwork.drakdu.core.PickedFile
 import io.github.aniketsinghwork.drakdu.core.PreflightResult
+import io.github.aniketsinghwork.drakdu.core.Sha256
 import io.github.aniketsinghwork.drakdu.core.SharpCompressPreset
 import io.github.aniketsinghwork.drakdu.core.SplitMode
 import io.github.aniketsinghwork.drakdu.core.SplitOptions
@@ -42,15 +43,30 @@ enum class DrakduScreen {
     HOME,
     LOCAL_AI,
     NETWORK,
+    PDF_STUDIO,
     KNOWLEDGE_LIST,
     WIKIPEDIA_READER,
     NOTES,
     CONVERTER,
+    TEXT_TOOLS,
+    CALCULATOR,
+    QR_TOOL,
+    FILE_TOOLS,
     MERGE,
     SPLIT,
     COMPRESS,
     SECURITY,
     SETTINGS,
+}
+
+enum class PdfStudioTab {
+    COMPRESS,
+    SPLIT,
+    MERGE,
+    ROTATE,
+    SECURITY,
+    TEXT,
+    IMAGES,
 }
 
 sealed interface PackFeedback {
@@ -85,6 +101,8 @@ sealed interface UiMessage {
 
 data class DrakduUiState(
     val screen: DrakduScreen = DrakduScreen.HOME,
+    val backStack: List<DrakduScreen> = emptyList(),
+    val lastNavWasPop: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val historyEnabled: Boolean = false,
     val recentFiles: List<HistoryEntry> = emptyList(),
@@ -105,7 +123,17 @@ data class DrakduUiState(
     val savedDestination: String? = null,
     val error: UiMessage? = null,
     val notice: UiMessage? = null,
+    val activePdfTab: PdfStudioTab = PdfStudioTab.COMPRESS,
+    val pdfThumbnails: Map<Int, ByteArray> = emptyMap(),
+    val pdfViewerOpen: Boolean = false,
+    val pdfViewerPageIndex: Int = 0,
+    val pdfViewerPageBytes: ByteArray? = null,
+    val pdfRotateDegrees: Int = 90,
+    val extractedPdfText: String? = null,
+    val extractedPdfBusy: Boolean = false,
     val openCategory: DrawerCategory? = null,
+    val categoryOriginFractionX: Float = 0.5f,
+    val categoryOriginFractionY: Float = 0.4f,
     val showAddModules: Boolean = false,
     val moduleFilter: ModuleFilter = ModuleFilter.ALL,
     val drawerSearchQuery: String = "",
@@ -185,18 +213,24 @@ class DrakduViewModel(
         if (incoming.size >= 2) {
             _state.update {
                 it.copy(
-                    screen = DrakduScreen.MERGE,
+                    screen = DrakduScreen.PDF_STUDIO,
+                    activePdfTab = PdfStudioTab.MERGE,
                     mergeFiles = incoming,
+                    singleFile = incoming.first(),
+                    singleInspect = null,
                     notice = UiMessage.IncomingShared(incoming.size),
                     error = null,
                 )
             }
+            inspectSingleFile(incoming.first())
         } else {
             val file = incoming.first()
             _state.update {
                 it.copy(
-                    screen = DrakduScreen.COMPRESS,
+                    screen = DrakduScreen.PDF_STUDIO,
+                    activePdfTab = PdfStudioTab.COMPRESS,
                     singleFile = file,
+                    mergeFiles = listOf(file),
                     singleInspect = null,
                     notice = UiMessage.IncomingShared(1),
                     error = null,
@@ -206,26 +240,300 @@ class DrakduViewModel(
         }
     }
 
-    fun navigate(target: DrakduScreen) {
+    fun openPdfStudio(tab: PdfStudioTab = PdfStudioTab.COMPRESS) {
         if (jobState.value is JobQueueState.Running) return
         clearPendingResult()
+        val prev = _state.value.screen
+        _state.update {
+            it.copy(
+                screen = DrakduScreen.PDF_STUDIO,
+                backStack = if (prev == DrakduScreen.PDF_STUDIO) it.backStack else it.backStack + prev,
+                lastNavWasPop = false,
+                activePdfTab = tab,
+                openCategory = null,
+                showAddModules = false,
+                error = null,
+                notice = null,
+                freeStorageBytes = bridge.freeStorageBytes(),
+            )
+        }
+    }
+
+    fun setPdfStudioTab(tab: PdfStudioTab) {
+        _state.update { it.copy(activePdfTab = tab, error = null) }
+    }
+
+    fun setPdfRotateDegrees(degrees: Int) {
+        _state.update { it.copy(pdfRotateDegrees = degrees) }
+    }
+
+    fun openPdfViewer(pageIndex: Int = 0) {
+        val file = _state.value.singleFile ?: return
+        _state.update {
+            it.copy(
+                pdfViewerOpen = true,
+                pdfViewerPageIndex = pageIndex,
+                pdfViewerPageBytes = it.pdfThumbnails[pageIndex],
+            )
+        }
+        loadViewerPage(file, pageIndex)
+    }
+
+    fun closePdfViewer() {
+        _state.update { it.copy(pdfViewerOpen = false) }
+    }
+
+    fun stepPdfViewerPage(delta: Int) {
+        val file = _state.value.singleFile ?: return
+        val maxPages = (_state.value.singleInspect?.pageCount ?: 1).coerceAtLeast(1)
+        val next = (_state.value.pdfViewerPageIndex + delta).coerceIn(0, maxPages - 1)
+        if (next == _state.value.pdfViewerPageIndex && _state.value.pdfViewerPageBytes != null) return
+        _state.update {
+            it.copy(
+                pdfViewerPageIndex = next,
+                pdfViewerPageBytes = it.pdfThumbnails[next],
+            )
+        }
+        loadViewerPage(file, next)
+    }
+
+    private fun loadViewerPage(file: PickedFile, pageIndex: Int) {
+        scope.launch {
+            val dir = bridge.scratchStorage.createWorkDir("viewer_$pageIndex")
+            try {
+                val bytes = bridge.pdfEngine.renderPagePreview(file, pageIndex, 1080, dir)
+                _state.update { cur ->
+                    if (cur.singleFile?.id == file.id && cur.pdfViewerPageIndex == pageIndex) {
+                        cur.copy(pdfViewerPageBytes = bytes)
+                    } else cur
+                }
+            } finally {
+                bridge.scratchStorage.deleteWorkDir("viewer_$pageIndex")
+            }
+        }
+    }
+
+    private fun loadPdfThumbnails(file: PickedFile, pageCount: Int) {
+        val count = pageCount.coerceIn(0, 8)
+        if (count == 0) return
+        scope.launch {
+            val dir = bridge.scratchStorage.createWorkDir("thumbs")
+            try {
+                for (i in 0 until count) {
+                    val bytes = bridge.pdfEngine.renderPagePreview(file, i, 240, dir) ?: continue
+                    _state.update { cur ->
+                        if (cur.singleFile?.id == file.id) {
+                            cur.copy(pdfThumbnails = cur.pdfThumbnails + (i to bytes))
+                        } else cur
+                    }
+                }
+            } finally {
+                bridge.scratchStorage.deleteWorkDir("thumbs")
+            }
+        }
+    }
+
+    fun openExternalPdf() {
+        val file = _state.value.singleFile ?: return
+        scope.launch {
+            val opened = bridge.openExternalFile(file, "application/pdf")
+            if (!opened) {
+                _state.update { it.copy(error = UiMessage.IoFailure) }
+            }
+        }
+    }
+
+    fun runRotate(passwordInput: String, onClearPassword: () -> Unit) {
+        val file = _state.value.singleFile ?: return
+        val deg = _state.value.pdfRotateDegrees
+        val pw = if (passwordInput.isNotEmpty()) PasswordChars.from(passwordInput) else null
+        onClearPassword()
+        executeJob(
+            toolId = TOOL_ROTATE,
+            inputSizes = listOf(file.sizeBytes),
+            wipeAfter = listOfNotNull(pw),
+        ) { jobId, workDir, outputDir, onProgress ->
+            bridge.pdfEngine.rotate(file, deg, jobId, workDir, outputDir, pw, onProgress)
+        }
+    }
+
+    fun runExtractText(passwordInput: String, onClearPassword: () -> Unit) {
+        val file = _state.value.singleFile ?: return
+        val pw = if (passwordInput.isNotEmpty()) PasswordChars.from(passwordInput) else null
+        onClearPassword()
+        _state.update { it.copy(extractedPdfBusy = true, error = null) }
+        scope.launch {
+            val dir = bridge.scratchStorage.createWorkDir("extract_txt")
+            try {
+                val text = bridge.pdfEngine.extractText(file, dir, pw)
+                _state.update { it.copy(extractedPdfText = text, extractedPdfBusy = false) }
+            } catch (ex: DrakduException) {
+                _state.update { it.copy(extractedPdfBusy = false, error = mapException(ex)) }
+            } catch (_: Throwable) {
+                _state.update { it.copy(extractedPdfBusy = false, error = UiMessage.IoFailure) }
+            } finally {
+                pw?.wipe()
+                bridge.scratchStorage.deleteWorkDir("extract_txt")
+            }
+        }
+    }
+
+    fun runExportImages(passwordInput: String, onClearPassword: () -> Unit) {
+        val file = _state.value.singleFile ?: return
+        val pw = if (passwordInput.isNotEmpty()) PasswordChars.from(passwordInput) else null
+        onClearPassword()
+        executeJob(
+            toolId = TOOL_IMAGES,
+            inputSizes = listOf(file.sizeBytes),
+            wipeAfter = listOfNotNull(pw),
+        ) { jobId, workDir, outputDir, onProgress ->
+            bridge.pdfEngine.exportImages(file, jobId, workDir, outputDir, _state.value.deviceTier, pw, onProgress)
+        }
+    }
+
+    suspend fun pickAndHashFile(): Pair<PickedFile, String?>? {
+        val file = bridge.pickAnyFile() ?: return null
+        val bytes = bridge.readFileBytes(file, 64 * 1024 * 1024) ?: return file to null
+        return file to Sha256.digestHex(bytes)
+    }
+
+    /**
+     * Chain operations without re-picking: load the first staging output as the new active PDF.
+     */
+    fun continueEditingOutput() {
+        val result = _state.value.activeResult ?: return
+        val first = result.outputs.firstOrNull() ?: return
+        val nextFile = PickedFile(
+            id = "out_${result.jobId}",
+            displayName = first.suggestedName,
+            sizeBytes = first.sizeBytes,
+            uriOrPath = first.stagingPath,
+        )
+        _state.update {
+            it.copy(
+                singleFile = nextFile,
+                singleInspect = null,
+                mergeFiles = listOf(nextFile),
+                activeResult = null,
+                savedDestination = null,
+                error = null,
+                notice = null,
+            )
+        }
+        inspectSingleFile(nextFile)
+    }
+
+    fun navigate(target: DrakduScreen) {
+        if (jobState.value is JobQueueState.Running) return
+        val current = _state.value.screen
+        clearPendingResult()
+        // Switching between primary dock tabs resets the stack cleanly without bloat.
+        if (target in DOCK_SCREENS) {
+            _state.update {
+                it.copy(
+                    screen = target,
+                    backStack = if (target == DrakduScreen.HOME) emptyList() else listOf(DrakduScreen.HOME),
+                    lastNavWasPop = false,
+                    error = null,
+                    notice = null,
+                    openCategory = null,
+                    showAddModules = false,
+                    pdfViewerOpen = false,
+                    scratchUsedBytes = bridge.scratchStorage.usedBytes(),
+                    freeStorageBytes = bridge.freeStorageBytes(),
+                )
+            }
+            return
+        }
+        if (target == current) {
+            _state.update { it.copy(openCategory = null, showAddModules = false) }
+            return
+        }
         _state.update {
             it.copy(
                 screen = target,
+                backStack = it.backStack + current,
+                lastNavWasPop = false,
                 error = null,
                 notice = null,
                 openCategory = null,
                 showAddModules = false,
+                pdfViewerOpen = false,
                 scratchUsedBytes = bridge.scratchStorage.usedBytes(),
                 freeStorageBytes = bridge.freeStorageBytes(),
             )
         }
     }
 
+    /**
+     * Unified back handler: closes overlays first, then pops the real navigation back stack.
+     * Returns true if consumed, false if already at root HOME.
+     */
+    fun navigateBack(): Boolean {
+        val current = _state.value
+        when {
+            current.pdfViewerOpen -> {
+                _state.update { it.copy(pdfViewerOpen = false) }
+                return true
+            }
+            current.showAddModules -> {
+                closeAddModules()
+                return true
+            }
+            current.openCategory != null -> {
+                closeCategoryDrawer()
+                return true
+            }
+            jobState.value is JobQueueState.Running -> {
+                cancelCurrentJob()
+                return true
+            }
+            current.backStack.isNotEmpty() -> {
+                val target = current.backStack.last()
+                val rest = current.backStack.dropLast(1)
+                clearPendingResult()
+                _state.update {
+                    it.copy(
+                        screen = target,
+                        backStack = rest,
+                        lastNavWasPop = true,
+                        error = null,
+                        notice = null,
+                    )
+                }
+                return true
+            }
+            current.screen != DrakduScreen.HOME -> {
+                clearPendingResult()
+                _state.update {
+                    it.copy(
+                        screen = DrakduScreen.HOME,
+                        backStack = emptyList(),
+                        lastNavWasPop = true,
+                        error = null,
+                        notice = null,
+                    )
+                }
+                return true
+            }
+            else -> return false
+        }
+    }
+
     fun goHome() = navigate(DrakduScreen.HOME)
 
-    fun openCategoryDrawer(category: DrawerCategory) {
-        _state.update { it.copy(openCategory = category) }
+    fun openCategoryDrawer(
+        category: DrawerCategory,
+        originFractionX: Float = 0.5f,
+        originFractionY: Float = 0.4f,
+    ) {
+        _state.update {
+            it.copy(
+                openCategory = category,
+                categoryOriginFractionX = originFractionX.coerceIn(0.08f, 0.92f),
+                categoryOriginFractionY = originFractionY.coerceIn(0.12f, 0.88f),
+            )
+        }
     }
 
     fun closeCategoryDrawer() {
@@ -386,6 +694,12 @@ class DrakduViewModel(
         _state.update { it.copy(checklist = defaults) }
     }
 
+    fun clearCompletedChecklist() {
+        val remaining = _state.value.checklist.filterNot { it.checked }
+        notesStore.saveChecklist(remaining)
+        _state.update { it.copy(checklist = remaining) }
+    }
+
     fun setModuleFilter(filter: ModuleFilter) {
         _state.update { it.copy(moduleFilter = filter) }
     }
@@ -520,8 +834,10 @@ class DrakduViewModel(
             val picked = bridge.pickPdfFiles(allowMultiple = false).firstOrNull() ?: return@launch
             clearPendingResult()
             _state.update {
+                val nextMerge = if (it.mergeFiles.isEmpty()) listOf(picked) else it.mergeFiles
                 it.copy(
                     singleFile = picked,
+                    mergeFiles = nextMerge,
                     singleInspect = null,
                     freeStorageBytes = bridge.freeStorageBytes(),
                     error = null,
@@ -538,10 +854,17 @@ class DrakduViewModel(
                 val info = bridge.pdfEngine.inspect(file, inspectDir)
                 _state.update { current ->
                     if (current.singleFile?.id == file.id) {
-                        current.copy(singleInspect = info)
+                        current.copy(
+                            singleInspect = info,
+                            pdfThumbnails = emptyMap(),
+                            extractedPdfText = null,
+                        )
                     } else {
                         current
                     }
+                }
+                if (!info.isEncrypted && info.pageCount > 0) {
+                    loadPdfThumbnails(file, info.pageCount)
                 }
             } catch (_: Throwable) {
                 // Leave inspect info null; the job run will surface a clean localized error if corrupt.
@@ -785,6 +1108,9 @@ class DrakduViewModel(
         const val TOOL_COMPRESS = "compress"
         const val TOOL_UNLOCK = "unlock"
         const val TOOL_LOCK = "lock"
+        const val TOOL_ROTATE = "rotate"
+        const val TOOL_IMAGES = "pdf_to_images"
+        private val DOCK_SCREENS = setOf(DrakduScreen.HOME, DrakduScreen.LOCAL_AI, DrakduScreen.NETWORK)
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_WIKI_BOOKMARKED = "wiki_solar_bookmarked"
         private const val KEY_WIKI_BOOKMARKS = "wiki_bookmarks_v1"

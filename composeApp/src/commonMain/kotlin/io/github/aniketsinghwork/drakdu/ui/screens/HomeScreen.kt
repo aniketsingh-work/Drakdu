@@ -38,11 +38,15 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.aniketsinghwork.drakdu.core.DrawerCategory
+import io.github.aniketsinghwork.drakdu.core.KnowledgeLibrary
 import io.github.aniketsinghwork.drakdu.core.ModuleFilter
 import io.github.aniketsinghwork.drakdu.resources.Res
 import io.github.aniketsinghwork.drakdu.resources.app_name
@@ -54,6 +58,12 @@ import io.github.aniketsinghwork.drakdu.resources.cat_survival
 import io.github.aniketsinghwork.drakdu.resources.cat_utilities
 import io.github.aniketsinghwork.drakdu.resources.cd_add_modules
 import io.github.aniketsinghwork.drakdu.resources.home_section_recent
+import io.github.aniketsinghwork.drakdu.resources.meta_ai_pack
+import io.github.aniketsinghwork.drakdu.resources.meta_files_ready
+import io.github.aniketsinghwork.drakdu.resources.meta_knowledge_count
+import io.github.aniketsinghwork.drakdu.resources.meta_network_local
+import io.github.aniketsinghwork.drakdu.resources.meta_survival_done
+import io.github.aniketsinghwork.drakdu.resources.meta_utilities_count
 import io.github.aniketsinghwork.drakdu.resources.search_placeholder
 import io.github.aniketsinghwork.drakdu.ui.components.CalmFileRow
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
@@ -61,6 +71,7 @@ import io.github.aniketsinghwork.drakdu.ui.components.CalmSectionCard
 import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
 import io.github.aniketsinghwork.drakdu.ui.components.IosFloatingDock
 import io.github.aniketsinghwork.drakdu.ui.components.IosSearchPill
+import io.github.aniketsinghwork.drakdu.ui.components.iosPressScale
 import io.github.aniketsinghwork.drakdu.ui.state.DrakduScreen
 import io.github.aniketsinghwork.drakdu.ui.state.DrakduUiState
 import io.github.aniketsinghwork.drakdu.ui.theme.CalmMotion
@@ -71,6 +82,7 @@ import org.jetbrains.compose.resources.stringResource
 private data class DrawerFolderSpec(
     val category: DrawerCategory,
     val label: String,
+    val meta: String,
     val accent: ToolAccent,
     val icons: List<ImageVector>,
 )
@@ -84,46 +96,54 @@ private data class DrawerFolderSpec(
 fun HomeScreen(
     state: DrakduUiState,
     onOpenScreen: (DrakduScreen) -> Unit,
-    onOpenCategory: (DrawerCategory) -> Unit,
+    onOpenCategory: (DrawerCategory, Float, Float) -> Unit,
     onOpenAddModules: (ModuleFilter) -> Unit,
     onSearchChange: (String) -> Unit,
     onQuickOpen: () -> Unit,
 ) {
     val colors = DrakduTheme.colors
+    val guideCount = KnowledgeLibrary.allArticles(state.importedArticles).size
+    val doneCount = state.checklist.count { it.checked }
     val allFolders = listOf(
         DrawerFolderSpec(
             category = DrawerCategory.KNOWLEDGE,
             label = stringResource(Res.string.cat_knowledge),
+            meta = stringResource(Res.string.meta_knowledge_count, guideCount),
             accent = colors.catKnowledge,
             icons = listOf(CalmIcons.BookOpen, CalmIcons.Globe, CalmIcons.MedicalCross, CalmIcons.Bookmark),
         ),
         DrawerFolderSpec(
             category = DrawerCategory.LOCAL_AI,
             label = stringResource(Res.string.cat_local_ai),
+            meta = stringResource(Res.string.meta_ai_pack),
             accent = colors.catAi,
             icons = listOf(CalmIcons.Sparkle, CalmIcons.MicWave, CalmIcons.Translate, CalmIcons.ScanText),
         ),
         DrawerFolderSpec(
             category = DrawerCategory.FILES,
             label = stringResource(Res.string.cat_files),
+            meta = stringResource(Res.string.meta_files_ready),
             accent = colors.catFiles,
             icons = listOf(CalmIcons.Merge, CalmIcons.Split, CalmIcons.Compress, CalmIcons.Lock),
         ),
         DrawerFolderSpec(
             category = DrawerCategory.NETWORK,
             label = stringResource(Res.string.cat_network),
+            meta = stringResource(Res.string.meta_network_local),
             accent = colors.catNetwork,
             icons = listOf(CalmIcons.MeshNodes, CalmIcons.Broadcast, CalmIcons.SwapArrows, CalmIcons.Radio),
         ),
         DrawerFolderSpec(
             category = DrawerCategory.UTILITIES,
             label = stringResource(Res.string.cat_utilities),
+            meta = stringResource(Res.string.meta_utilities_count),
             accent = colors.catUtilities,
             icons = listOf(CalmIcons.Compass, CalmIcons.Ruler, CalmIcons.Calculator, CalmIcons.Notebook),
         ),
         DrawerFolderSpec(
             category = DrawerCategory.SURVIVAL,
             label = stringResource(Res.string.cat_survival),
+            meta = stringResource(Res.string.meta_survival_done, doneCount, state.checklist.size),
             accent = colors.catSurvival,
             icons = listOf(CalmIcons.Flame, CalmIcons.FirstAid, CalmIcons.Checklist, CalmIcons.Flashlight),
         ),
@@ -146,6 +166,9 @@ fun HomeScreen(
                 .fillMaxSize()
                 .statusBarsPadding(),
         ) {
+            val density = LocalDensity.current
+            val rootWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+            val rootHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
             val isWide = maxWidth >= 680.dp
             val contentMaxWidth = if (isWide) 680.dp else maxWidth
             val columns = if (isWide) 3 else 2
@@ -206,12 +229,18 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                             ) {
                                 rowItems.forEach { folder ->
+                                    var originX = 0.5f
+                                    var originY = 0.4f
                                     AppLibraryFolderCard(
                                         spec = folder,
+                                        onPositioned = { cx, cy ->
+                                            originX = (cx / rootWidthPx).coerceIn(0.08f, 0.92f)
+                                            originY = (cy / rootHeightPx).coerceIn(0.12f, 0.88f)
+                                        },
                                         onClick = {
                                             when (folder.category) {
                                                 DrawerCategory.NETWORK -> onOpenScreen(DrakduScreen.NETWORK)
-                                                else -> onOpenCategory(folder.category)
+                                                else -> onOpenCategory(folder.category, originX, originY)
                                             }
                                         },
                                         modifier = Modifier.weight(1f),
@@ -256,6 +285,7 @@ fun HomeScreen(
 @Composable
 private fun AppLibraryFolderCard(
     spec: DrawerFolderSpec,
+    onPositioned: (Float, Float) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -290,6 +320,14 @@ private fun AppLibraryFolderCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
+                .onGloballyPositioned { coords ->
+                    val pos = coords.positionInRoot()
+                    onPositioned(
+                        pos.x + coords.size.width / 2f,
+                        pos.y + coords.size.height / 2f,
+                    )
+                }
+                .iosPressScale(interactionSource, 0.94f)
                 .hoverable(interactionSource)
                 .pointerHoverIcon(PointerIcon.Hand)
                 .shadow(
@@ -331,6 +369,16 @@ private fun AppLibraryFolderCard(
                 fontWeight = FontWeight.SemiBold,
             ),
             color = colors.textPrimary,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+        )
+        Text(
+            text = spec.meta,
+            style = DrakduTheme.typography.caption.copy(
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Normal,
+            ),
+            color = colors.textSecondary,
             textAlign = TextAlign.Center,
             maxLines = 1,
         )

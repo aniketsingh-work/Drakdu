@@ -91,6 +91,7 @@ import io.github.aniketsinghwork.drakdu.ui.components.CalmCallout
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
 import io.github.aniketsinghwork.drakdu.ui.components.CalloutTone
 import io.github.aniketsinghwork.drakdu.ui.components.IosSearchPill
+import io.github.aniketsinghwork.drakdu.ui.components.IosSegmentedPill
 import io.github.aniketsinghwork.drakdu.ui.state.DrakduUiState
 import io.github.aniketsinghwork.drakdu.ui.state.PackFeedback
 import io.github.aniketsinghwork.drakdu.ui.theme.DrakduTheme
@@ -518,52 +519,18 @@ private fun ModuleFilterStrip(
     selected: ModuleFilter,
     onSelect: (ModuleFilter) -> Unit,
 ) {
-    val colors = DrakduTheme.colors
-    val filters = listOf(
-        ModuleFilter.ALL to stringResource(Res.string.modules_filter_all),
-        ModuleFilter.KNOWLEDGE to stringResource(Res.string.modules_filter_knowledge),
-        ModuleFilter.AI to stringResource(Res.string.modules_filter_ai),
-        ModuleFilter.TOOLS to stringResource(Res.string.modules_filter_tools),
-        ModuleFilter.NETWORK to stringResource(Res.string.modules_filter_network),
+    IosSegmentedPill(
+        options = listOf(
+            ModuleFilter.ALL to stringResource(Res.string.modules_filter_all),
+            ModuleFilter.KNOWLEDGE to stringResource(Res.string.modules_filter_knowledge),
+            ModuleFilter.AI to stringResource(Res.string.modules_filter_ai),
+            ModuleFilter.TOOLS to stringResource(Res.string.modules_filter_tools),
+            ModuleFilter.NETWORK to stringResource(Res.string.modules_filter_network),
+        ),
+        selected = selected,
+        onSelect = onSelect,
+        height = 38.dp,
     )
-
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = colors.surfaceSubtle,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(3.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            filters.forEach { (filter, label) ->
-                val isSelected = filter == selected
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (isSelected) colors.surfaceCard else Color.Transparent)
-                        .clickable { onSelect(filter) }
-                        .pointerHoverIcon(PointerIcon.Hand)
-                        .padding(vertical = 7.dp, horizontal = 2.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = label,
-                        style = DrakduTheme.typography.caption.copy(
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                        ),
-                        color = if (isSelected) colors.textPrimary else colors.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
 }
 
 @Composable

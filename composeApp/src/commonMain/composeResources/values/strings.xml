@@ -313,4 +313,141 @@
     <string name="converter_swap">Swap units</string>
     <string name="item_convert_short">Convert</string>
     <string name="item_guides_short">Guides</string>
+    <string name="item_pdf_studio_short">PDF Studio</string>
+    <string name="item_text_tools_short">Text Tools</string>
+    <string name="item_calculator_short">Calculator</string>
+
+    <!-- Folder Subtle Sub-labels -->
+    <string name="meta_knowledge_count">%1$d guides</string>
+    <string name="meta_ai_pack">Add model</string>
+    <string name="meta_files_ready">PDF Studio</string>
+    <string name="meta_network_local">Local LAN</string>
+    <string name="meta_utilities_count">4 tools</string>
+    <string name="meta_survival_done">%1$d/%2$d ready</string>
+
+    <!-- Unified PDF Studio -->
+    <string name="pdf_studio_title">PDF Studio</string>
+    <string name="pdf_tab_compress">Compress</string>
+    <string name="pdf_tab_split">Split</string>
+    <string name="pdf_tab_merge">Merge</string>
+    <string name="pdf_tab_security">Lock</string>
+    <string name="pdf_drop_title">Pick or drop PDFs</string>
+    <string name="pdf_drop_hint">Switch between Compress, Split, Merge, and Lock without re-picking.</string>
+    <string name="pdf_action_swap">Change</string>
+    <string name="pdf_action_use_output">Continue editing</string>
+    <string name="pdf_preset_sharp">Keep Text Sharp</string>
+    <string name="pdf_preset_scanned">Scanned / Target KB</string>
+    <string name="pdf_target_chips_label">Quick target size</string>
+    <string name="pdf_split_every">Every page</string>
+    <string name="pdf_split_first">First page</string>
+    <string name="pdf_split_last">Last page</string>
+    <string name="pdf_split_custom">Custom</string>
+    <string name="pdf_merge_hint">Add at least two PDFs to combine them into one file.</string>
+    <string name="pdf_pages_meta">%1$d pages · %2$s</string>
+    <string name="pdf_total_size">Total: %1$s</string>
+    <string name="pdf_chain_ready">Ready for the next step</string>
+    <string name="pdf_chip_100kb">100 KB</string>
+    <string name="pdf_chip_200kb">200 KB</string>
+    <string name="pdf_chip_500kb">500 KB</string>
+    <string name="pdf_chip_1mb">1 MB</string>
+
+    <!-- Converter Live Preview -->
+    <string name="converter_all_units">All units</string>
+
+    <!-- Notes / Checklist Live Meta -->
+    <string name="notes_search_placeholder">Search notes</string>
+    <string name="checklist_progress">%1$d of %2$d done</string>
+    <string name="checklist_clear_done">Clear done</string>
+
+    <!-- Text Tools (Everyday Web Utilities Offline) -->
+    <string name="text_tools_title">Text Tools</string>
+    <string name="text_tab_count">Stats</string>
+    <string name="text_tab_case">Case</string>
+    <string name="text_tab_encode">Encode</string>
+    <string name="text_tab_json">JSON</string>
+    <string name="text_tab_pass">Pass</string>
+    <string name="text_input_label">Paste or type text</string>
+    <string name="text_stat_words">Words</string>
+    <string name="text_stat_chars">Chars</string>
+    <string name="text_stat_lines">Lines</string>
+    <string name="text_stat_read">Read</string>
+    <string name="text_stat_min">%1$d min</string>
+    <string name="text_case_upper">UPPER</string>
+    <string name="text_case_lower">lower</string>
+    <string name="text_case_title">Title</string>
+    <string name="text_case_sentence">Sentence</string>
+    <string name="text_encode_b64_enc">Base64 →</string>
+    <string name="text_encode_b64_dec">← Base64</string>
+    <string name="text_encode_url_enc">URL →</string>
+    <string name="text_encode_url_dec">← URL</string>
+    <string name="text_encode_sha">SHA-256</string>
+    <string name="text_encode_invalid">Invalid encoded input.</string>
+    <string name="text_json_pretty">Pretty</string>
+    <string name="text_json_minify">Minify</string>
+    <string name="text_pass_generate">Generate password</string>
+    <string name="text_pass_numbers">Numbers</string>
+    <string name="text_pass_symbols">Symbols</string>
+    <string name="text_pass_length">Length: %1$d</string>
+    <string name="text_copy">Copy</string>
+    <string name="text_copied">Copied</string>
+    <string name="text_clear">Clear</string>
+
+    <!-- Calculator -->
+    <string name="calculator_title">Calculator</string>
+    <string name="calculator_clear">C</string>
+    <string name="calculator_error">Invalid</string>
+
+    <!-- PDF Studio iLovePDF Upgrades -->
+    <string name="pdf_tab_rotate">Rotate</string>
+    <string name="pdf_tab_text">Text</string>
+    <string name="pdf_tab_images">Images</string>
+    <string name="pdf_action_open_viewer">Preview</string>
+    <string name="pdf_action_open_external">Open in app</string>
+    <string name="pdf_pages_preview">Page preview</string>
+    <string name="pdf_page_label">Page %1$d</string>
+    <string name="pdf_viewer_counter">%1$d / %2$d</string>
+    <string name="pdf_viewer_prev">Previous</string>
+    <string name="pdf_viewer_next">Next</string>
+    <string name="pdf_rotate_90">90° Right</string>
+    <string name="pdf_rotate_180">180° Flip</string>
+    <string name="pdf_rotate_270">90° Left</string>
+    <string name="pdf_rotate_cta">Rotate PDF</string>
+    <string name="pdf_extract_cta">Extract text</string>
+    <string name="pdf_extract_empty">No selectable text found (scanned PDF).</string>
+    <string name="pdf_images_desc">Export up to 40 pages as sharp PNG images locally.</string>
+    <string name="pdf_images_cta">Export PNG images</string>
+    <string name="pdf_grid_compress_desc">Shrink size or hit target KB</string>
+    <string name="pdf_grid_split_desc">Extract pages or ranges</string>
+    <string name="pdf_grid_merge_desc">Join multiple PDFs</string>
+    <string name="pdf_grid_rotate_desc">Turn pages 90° or 180°</string>
+    <string name="pdf_grid_lock_desc">AES-256 lock or unlock</string>
+    <string name="pdf_grid_text_desc">Read &amp; copy PDF text</string>
+    <string name="pdf_grid_images_desc">Save pages as PNGs</string>
+    <string name="pdf_grid_view_desc">Open &amp; inspect pages</string>
+    <string name="pdf_external_unavailable">No external PDF viewer available.</string>
+
+    <!-- QR Generator -->
+    <string name="item_qr_short">QR Code</string>
+    <string name="qr_title">QR Code</string>
+    <string name="qr_tab_text">Text</string>
+    <string name="qr_tab_wifi">Wi-Fi</string>
+    <string name="qr_input_label">URL or text (max ~130 chars)</string>
+    <string name="qr_wifi_ssid">Network name (SSID)</string>
+    <string name="qr_wifi_password">Password</string>
+    <string name="qr_too_long">Text is too long for an offline V6 QR code.</string>
+    <string name="qr_empty_hint">Type above to render a live scannable QR code.</string>
+
+    <!-- File Tools (Hash Verifier + Diff) -->
+    <string name="item_file_tools_short">Hash &amp; Diff</string>
+    <string name="file_tools_title">Hash &amp; Diff</string>
+    <string name="file_tab_hash">SHA-256</string>
+    <string name="file_tab_diff">Diff</string>
+    <string name="hash_pick_file">Pick file to hash</string>
+    <string name="hash_expected_label">Expected SHA-256 (optional)</string>
+    <string name="hash_match">Checksum matches</string>
+    <string name="hash_mismatch">Checksum does NOT match</string>
+    <string name="hash_too_large">File exceeds 64 MB local hash preview limit.</string>
+    <string name="diff_original_label">Original text</string>
+    <string name="diff_modified_label">Modified text</string>
+    <string name="diff_no_changes">Both texts match identically.</string>
 </resources>

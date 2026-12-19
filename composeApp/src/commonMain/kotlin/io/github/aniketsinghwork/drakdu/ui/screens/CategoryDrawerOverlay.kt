@@ -49,14 +49,19 @@ import io.github.aniketsinghwork.drakdu.resources.cat_utilities
 import io.github.aniketsinghwork.drakdu.resources.cd_close
 import io.github.aniketsinghwork.drakdu.resources.item_add
 import io.github.aniketsinghwork.drakdu.resources.item_assistant_short
+import io.github.aniketsinghwork.drakdu.resources.item_calculator_short
 import io.github.aniketsinghwork.drakdu.resources.item_checklist_short
 import io.github.aniketsinghwork.drakdu.resources.item_compress_short
 import io.github.aniketsinghwork.drakdu.resources.item_convert_short
 import io.github.aniketsinghwork.drakdu.resources.item_electronics
 import io.github.aniketsinghwork.drakdu.resources.item_field_botany
 import io.github.aniketsinghwork.drakdu.resources.item_file_drop_short
+import io.github.aniketsinghwork.drakdu.resources.item_file_tools_short
 import io.github.aniketsinghwork.drakdu.resources.item_first_aid_short
 import io.github.aniketsinghwork.drakdu.resources.item_guides_short
+import io.github.aniketsinghwork.drakdu.resources.item_pdf_studio_short
+import io.github.aniketsinghwork.drakdu.resources.item_qr_short
+import io.github.aniketsinghwork.drakdu.resources.item_text_tools_short
 import io.github.aniketsinghwork.drakdu.resources.item_local_host_short
 import io.github.aniketsinghwork.drakdu.resources.item_medical_guide
 import io.github.aniketsinghwork.drakdu.resources.item_merge_short
@@ -78,7 +83,9 @@ import io.github.aniketsinghwork.drakdu.resources.item_wiktionary
 import io.github.aniketsinghwork.drakdu.resources.item_wikivoyage
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
 import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
+import io.github.aniketsinghwork.drakdu.ui.components.iosPressScale
 import io.github.aniketsinghwork.drakdu.ui.state.DrakduScreen
+import io.github.aniketsinghwork.drakdu.ui.state.PdfStudioTab
 import io.github.aniketsinghwork.drakdu.ui.theme.DrakduTheme
 import io.github.aniketsinghwork.drakdu.ui.theme.ToolAccent
 import org.jetbrains.compose.resources.stringResource
@@ -99,6 +106,7 @@ fun CategoryDrawerOverlay(
     category: DrawerCategory,
     onClose: () -> Unit,
     onOpenScreen: (DrakduScreen) -> Unit,
+    onOpenPdfStudio: (PdfStudioTab) -> Unit,
     onOpenArticle: (String) -> Unit,
     onOpenKnowledgeList: () -> Unit,
     onOpenNotes: (startOnChecklist: Boolean) -> Unit,
@@ -156,24 +164,24 @@ fun CategoryDrawerOverlay(
             },
         )
         DrawerCategory.FILES -> listOf(
+            DrawerToolTile(CalmIcons.Document, stringResource(Res.string.item_pdf_studio_short)) {
+                onOpenPdfStudio(PdfStudioTab.COMPRESS)
+            },
             DrawerToolTile(CalmIcons.Merge, stringResource(Res.string.item_merge_short)) {
-                onOpenScreen(DrakduScreen.MERGE)
+                onOpenPdfStudio(PdfStudioTab.MERGE)
             },
             DrawerToolTile(CalmIcons.Split, stringResource(Res.string.item_split_short)) {
-                onOpenScreen(DrakduScreen.SPLIT)
+                onOpenPdfStudio(PdfStudioTab.SPLIT)
             },
             DrawerToolTile(CalmIcons.Compress, stringResource(Res.string.item_compress_short)) {
-                onOpenScreen(DrakduScreen.COMPRESS)
+                onOpenPdfStudio(PdfStudioTab.COMPRESS)
             },
             DrawerToolTile(CalmIcons.Lock, stringResource(Res.string.item_security_short)) {
-                onOpenScreen(DrakduScreen.SECURITY)
+                onOpenPdfStudio(PdfStudioTab.SECURITY)
             },
             DrawerToolTile(CalmIcons.FileDrop, stringResource(Res.string.item_open_pdf_short)) {
                 onClose()
                 onQuickOpenPdf()
-            },
-            DrawerToolTile(CalmIcons.ScanText, stringResource(Res.string.item_ocr_short)) {
-                onOpenAddModules(ModuleFilter.TOOLS)
             },
             DrawerToolTile(CalmIcons.Plus, addLabel, isAddTile = true) {
                 onOpenAddModules(ModuleFilter.TOOLS)
@@ -216,6 +224,18 @@ fun CategoryDrawerOverlay(
         DrawerCategory.UTILITIES -> listOf(
             DrawerToolTile(CalmIcons.Ruler, stringResource(Res.string.item_convert_short)) {
                 onOpenScreen(DrakduScreen.CONVERTER)
+            },
+            DrawerToolTile(CalmIcons.ScanText, stringResource(Res.string.item_text_tools_short)) {
+                onOpenScreen(DrakduScreen.TEXT_TOOLS)
+            },
+            DrawerToolTile(CalmIcons.Calculator, stringResource(Res.string.item_calculator_short)) {
+                onOpenScreen(DrakduScreen.CALCULATOR)
+            },
+            DrawerToolTile(CalmIcons.LibraryGrid, stringResource(Res.string.item_qr_short)) {
+                onOpenScreen(DrakduScreen.QR_TOOL)
+            },
+            DrawerToolTile(CalmIcons.ShieldCheck, stringResource(Res.string.item_file_tools_short)) {
+                onOpenScreen(DrakduScreen.FILE_TOOLS)
             },
             DrawerToolTile(CalmIcons.Notebook, stringResource(Res.string.item_scratch_note_short)) {
                 onOpenNotes(false)
@@ -344,9 +364,15 @@ private fun DrawerExpandedTile(
     modifier: Modifier = Modifier,
 ) {
     val colors = DrakduTheme.colors
+    val interaction = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
-            .clickable(onClick = tile.onClick)
+            .iosPressScale(interaction, 0.92f)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = tile.onClick,
+            )
             .pointerHoverIcon(PointerIcon.Hand),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

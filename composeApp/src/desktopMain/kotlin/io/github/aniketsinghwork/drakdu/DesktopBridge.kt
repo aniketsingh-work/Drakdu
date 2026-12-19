@@ -104,6 +104,51 @@ class DesktopPlatformBridge(
         runCatching { target.readText(Charsets.UTF_8) }.getOrNull()
     }
 
+    override suspend fun pickAnyFile(): PickedFile? = withContext(Dispatchers.Main) {
+        val dialog = FileDialog(ownerFrame, "Choose file", FileDialog.LOAD).apply {
+            isMultipleMode = false
+            isVisible = true
+        }
+        val f = dialog.file
+        val d = dialog.directory
+        dialog.dispose()
+        if (f != null && d != null) File(d, f).takeIf { it.isFile }?.let { toPickedFile(it) } else null
+    }
+
+    override suspend fun pickImageFiles(allowMultiple: Boolean): List<PickedFile> = withContext(Dispatchers.Main) {
+        val dialog = FileDialog(ownerFrame, if (allowMultiple) "Choose images" else "Choose image", FileDialog.LOAD).apply {
+            isMultipleMode = allowMultiple
+            setFilenameFilter { _, name ->
+                val l = name.lowercase()
+                l.endsWith(".png") || l.endsWith(".jpg") || l.endsWith(".jpeg") || l.endsWith(".webp") || l.endsWith(".bmp")
+            }
+            isVisible = true
+        }
+        val selected = if (allowMultiple) dialog.files?.toList().orEmpty() else {
+            val f = dialog.file; val d = dialog.directory
+            if (f != null && d != null) listOf(File(d, f)) else emptyList()
+        }
+        dialog.dispose()
+        selected.filter { it.isFile }.map { toPickedFile(it) }
+    }
+
+    override suspend fun readFileBytes(file: PickedFile, maxBytes: Int): ByteArray? = withContext(Dispatchers.IO) {
+        val target = File(file.uriOrPath)
+        if (!target.isFile || target.length() > maxBytes.toLong()) return@withContext null
+        runCatching { target.readBytes() }.getOrNull()
+    }
+
+    override suspend fun openExternalFile(file: PickedFile, mimeType: String): Boolean = withContext(Dispatchers.IO) {
+        val target = File(file.uriOrPath)
+        if (!target.isFile) return@withContext false
+        runCatching {
+            if (java.awt.Desktop.isDesktopSupported()) {
+                java.awt.Desktop.getDesktop().open(target)
+                true
+            } else false
+        }.getOrDefault(false)
+    }
+
     override suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult = withContext(Dispatchers.Main) {
         if (outputs.isEmpty()) return@withContext SaveResult.Cancelled
         if (outputs.size == 1) {

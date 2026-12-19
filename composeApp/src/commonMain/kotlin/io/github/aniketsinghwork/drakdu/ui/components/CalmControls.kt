@@ -263,12 +263,14 @@ fun CalmTextField(
     label: String,
     keyboardType: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val colors = DrakduTheme.colors
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
+        enabled = enabled,
         label = { Text(label, style = DrakduTheme.typography.bodySmall) },
         singleLine = singleLine,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
@@ -292,6 +294,7 @@ fun CalmPasswordField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -300,6 +303,7 @@ fun CalmPasswordField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
+        enabled = enabled,
         label = { Text(label, style = DrakduTheme.typography.bodySmall) },
         singleLine = true,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),

@@ -1,5 +1,7 @@
 package io.github.aniketsinghwork.drakdu.ui.screens
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
@@ -47,21 +52,25 @@ import io.github.aniketsinghwork.drakdu.resources.action_remove
 import io.github.aniketsinghwork.drakdu.resources.cd_back
 import io.github.aniketsinghwork.drakdu.resources.checklist_action_add
 import io.github.aniketsinghwork.drakdu.resources.checklist_add_placeholder
+import io.github.aniketsinghwork.drakdu.resources.checklist_clear_done
+import io.github.aniketsinghwork.drakdu.resources.checklist_progress
 import io.github.aniketsinghwork.drakdu.resources.checklist_reset
 import io.github.aniketsinghwork.drakdu.resources.notes_action_save
 import io.github.aniketsinghwork.drakdu.resources.notes_empty
 import io.github.aniketsinghwork.drakdu.resources.notes_empty_hint
 import io.github.aniketsinghwork.drakdu.resources.notes_new_body
 import io.github.aniketsinghwork.drakdu.resources.notes_new_title
+import io.github.aniketsinghwork.drakdu.resources.notes_search_placeholder
 import io.github.aniketsinghwork.drakdu.resources.notes_tab_checklist
 import io.github.aniketsinghwork.drakdu.resources.notes_tab_notes
 import io.github.aniketsinghwork.drakdu.resources.notes_title
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
 import io.github.aniketsinghwork.drakdu.ui.components.CalmPrimaryButton
 import io.github.aniketsinghwork.drakdu.ui.components.CalmSecondaryButton
-import io.github.aniketsinghwork.drakdu.ui.components.CalmSegmentedToggle
 import io.github.aniketsinghwork.drakdu.ui.components.CalmTextField
 import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
+import io.github.aniketsinghwork.drakdu.ui.components.IosSearchPill
+import io.github.aniketsinghwork.drakdu.ui.components.IosSegmentedPill
 import io.github.aniketsinghwork.drakdu.ui.state.DrakduUiState
 import io.github.aniketsinghwork.drakdu.ui.theme.DrakduTheme
 import org.jetbrains.compose.resources.stringResource
@@ -81,6 +90,7 @@ fun NotesScreen(
     onAddChecklist: (String) -> Unit,
     onDeleteChecklist: (String) -> Unit,
     onResetChecklist: () -> Unit,
+    onClearCompletedChecklist: () -> Unit,
 ) {
     val colors = DrakduTheme.colors
     var activeTab by remember(state.openNotesOnChecklist) {
@@ -88,6 +98,7 @@ fun NotesScreen(
     }
     var noteTitle by remember { mutableStateOf("") }
     var noteBody by remember { mutableStateOf("") }
+    var noteSearch by remember { mutableStateOf("") }
     var newCheckItem by remember { mutableStateOf("") }
 
     Box(
@@ -132,7 +143,7 @@ fun NotesScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                CalmSegmentedToggle(
+                IosSegmentedPill(
                     options = listOf(
                         NotesTab.NOTES to stringResource(Res.string.notes_tab_notes),
                         NotesTab.CHECKLIST to stringResource(Res.string.notes_tab_checklist),
@@ -176,9 +187,27 @@ fun NotesScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                    if (state.notes.isEmpty()) {
+                    val filteredNotes = if (noteSearch.isBlank()) {
+                        state.notes
+                    } else {
+                        state.notes.filter {
+                            it.title.contains(noteSearch, ignoreCase = true) ||
+                                it.body.contains(noteSearch, ignoreCase = true)
+                        }
+                    }
+
+                    if (state.notes.isNotEmpty()) {
+                        IosSearchPill(
+                            value = noteSearch,
+                            onValueChange = { noteSearch = it },
+                            placeholder = stringResource(Res.string.notes_search_placeholder),
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
+                    if (filteredNotes.isEmpty()) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -205,7 +234,7 @@ fun NotesScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
-                                state.notes.forEachIndexed { idx, note ->
+                                filteredNotes.forEachIndexed { idx, note ->
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -244,7 +273,7 @@ fun NotesScreen(
                                             )
                                         }
                                     }
-                                    if (idx < state.notes.lastIndex) {
+                                    if (idx < filteredNotes.lastIndex) {
                                         HorizontalDivider(
                                             modifier = Modifier.padding(start = 16.dp),
                                             thickness = 0.5.dp,
@@ -256,6 +285,52 @@ fun NotesScreen(
                         }
                     }
                 } else {
+                    val doneCount = state.checklist.count { it.checked }
+                    val totalCount = state.checklist.size
+                    val progress = if (totalCount == 0) 0f else doneCount.toFloat() / totalCount.toFloat()
+                    val animatedProgress by animateFloatAsState(
+                        targetValue = progress,
+                        animationSpec = spring(dampingRatio = 0.85f, stiffness = 320f),
+                        label = "chk-progress",
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.checklist_progress, doneCount, totalCount),
+                            style = DrakduTheme.typography.caption.copy(
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            color = colors.primary,
+                        )
+                        if (doneCount > 0) {
+                            TextButton(
+                                onClick = onClearCompletedChecklist,
+                                modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.checklist_clear_done),
+                                    style = DrakduTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                                    color = colors.textSecondary,
+                                )
+                            }
+                        }
+                    }
+                    LinearProgressIndicator(
+                        progress = { animatedProgress },
+                        color = colors.primary,
+                        trackColor = colors.surfaceSubtle,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(999.dp)),
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+
                     // Checklist Tab
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -297,9 +372,18 @@ fun NotesScreen(
                                         .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
+                                    val checkPop by animateFloatAsState(
+                                        targetValue = if (item.checked) 1f else 0.92f,
+                                        animationSpec = spring(dampingRatio = 0.65f, stiffness = 500f),
+                                        label = "chk-pop",
+                                    )
                                     Box(
                                         modifier = Modifier
                                             .size(22.dp)
+                                            .graphicsLayer {
+                                                scaleX = checkPop
+                                                scaleY = checkPop
+                                            }
                                             .background(
                                                 if (item.checked) colors.primary else colors.surfaceSubtle,
                                                 CircleShape,
