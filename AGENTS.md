@@ -28,6 +28,7 @@ Read this file before editing code or adding dependencies.
 - **Accessibility:** Minimum `48.dp × 48.dp` touch targets, RTL-safe `start`/`end` spacing, respect `LocalReducedMotion`.
 - **Shipped bricks only:** Do not add "Coming soon" tiles or urgent badges on Home.
 - **Brick-by-brick:** Fix bugs and polish the active brick before starting the next.
+- **Keep README synced:** Whenever features, fixes, test counts, or build outputs are committed and pushed, update `README.md` (and `verification-reports/PROJECT_MAP.md`) and include them in the push so GitHub stays accurate.
 
 ## Verification Commands (PowerShell)
 ```powershell
