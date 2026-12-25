@@ -59,6 +59,7 @@ class IosKeyValueStore : KeyValueStore {
     }
 }
 
+@OptIn(ExperimentalForeignApi::class)
 class IosScratchStorage : ScratchStorage {
     private val fm = NSFileManager.defaultManager
     override val rootPath: String = NSTemporaryDirectory() + "drakdu-scratch"

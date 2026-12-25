@@ -36,3 +36,4 @@ Read this file before editing code or adding dependencies.
 .\gradlew.bat :androidApp:assembleDebug
 ```
 Report exact test and build results honestly. If an iOS change cannot be compiled on Windows, state clearly that it requires macOS/Xcode verification.
+- **Check CI after every push:** After pushing to GitHub, check the resulting GitHub Actions run (`gh run list` / `gh run watch` / `gh run view --log-failed`) and report the actual pass/fail outcome before telling the user it is done.
