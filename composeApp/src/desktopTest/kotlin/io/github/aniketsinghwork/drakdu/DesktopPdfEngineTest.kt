@@ -35,6 +35,7 @@ import java.nio.file.Files
 import java.util.Random
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import javax.imageio.ImageIO
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -434,5 +435,91 @@ class DesktopPdfEngineTest {
                 scratch.createOutputDir("docx2"),
             ) {}
         }
+    }
+
+    @Test
+    fun rotateUpdatesAllPageRotations() = runTest {
+        val src = createTextPdf("rot_src.pdf", listOf("First page", "Second page"))
+        val res = engine.rotate(
+            file = src,
+            degrees = 90,
+            jobId = "rot1",
+            workDir = scratch.createWorkDir("rot1"),
+            outputDir = scratch.createOutputDir("rot1"),
+        ) {}
+        Loader.loadPDF(File(res.outputs.single().stagingPath)).use { doc ->
+            assertEquals(2, doc.numberOfPages)
+            assertEquals(90, doc.getPage(0).rotation)
+            assertEquals(90, doc.getPage(1).rotation)
+        }
+    }
+
+    @Test
+    fun extractTextReturnsAllPagesText() = runTest {
+        val src = createTextPdf("text_src.pdf", listOf("Alpha line", "Beta line"))
+        val extracted = engine.extractText(
+            file = src,
+            workDir = scratch.createWorkDir("txt1"),
+        )
+        assertTrue(extracted.contains("Alpha line"), "Missing page 1 text: [$extracted]")
+        assertTrue(extracted.contains("Beta line"), "Missing page 2 text: [$extracted]")
+    }
+
+    @Test
+    fun exportImagesRendersOnePngPerPage() = runTest {
+        val src = createTextPdf("img_export_src.pdf", listOf("Slide One", "Slide Two"))
+        val res = engine.exportImages(
+            file = src,
+            jobId = "imgexp1",
+            workDir = scratch.createWorkDir("imgexp1"),
+            outputDir = scratch.createOutputDir("imgexp1"),
+            tier = DeviceTier.LITE,
+        ) {}
+        assertEquals(2, res.outputs.size)
+        res.outputs.forEach { out ->
+            val file = File(out.stagingPath)
+            assertTrue(file.isFile && file.length() > 100L, "Expected non-empty exported PNG: ${out.suggestedName}")
+            val header = file.inputStream().use { it.readNBytes(4) }
+            val isPng = header.size == 4 &&
+                (header[0].toInt() and 0xFF) == 0x89 &&
+                header[1] == 0x50.toByte() &&
+                header[2] == 0x4E.toByte() &&
+                header[3] == 0x47.toByte()
+            assertTrue(isPng, "Expected PNG signature for ${out.suggestedName}")
+            val img = ImageIO.read(file)
+            assertTrue(img != null && img.width > 0 && img.height > 0, "Expected readable PNG dimensions")
+        }
+    }
+
+    @Test
+    fun redactPagesRejectsOutOfRangePages() = runTest {
+        val src = createTextPdf("short_sensitive.pdf", listOf("Secret line", "Page two"))
+        assertFailsWith<DrakduException.InvalidPageRange> {
+            engine.redactPages(
+                src,
+                listOf(RedactionRect(pageIndex = 98, leftFraction = 0.1f, topFraction = 0.1f, rightFraction = 0.9f, bottomFraction = 0.3f)),
+                "red_oob",
+                scratch.createWorkDir("red_oob"),
+                scratch.createOutputDir("red_oob"),
+                DeviceTier.BALANCED,
+            ) {}
+        }
+    }
+
+    @Test
+    fun imagesToPdfRejectsCorruptFileWithDisplayName() = runTest {
+        val fake = File(tempRoot, "internal_tmp_123.bin")
+        fake.writeBytes(byteArrayOf(0x01, 0x02, 0x03, 0x04))
+        val ex = assertFailsWith<DrakduException.CorruptOrUnsupportedPdf> {
+            engine.imagesToPdf(
+                listOf(PickedFile("img1", "bad_scan.png", fake.length(), fake.absolutePath)),
+                ImagePdfFit.FIT_A4,
+                "img_bad",
+                scratch.createWorkDir("img_bad"),
+                scratch.createOutputDir("img_bad"),
+                DeviceTier.BALANCED,
+            ) {}
+        }
+        assertTrue(ex.message?.contains("bad_scan.png") == true, "Expected displayName in error, got: ${ex.message}")
     }
 }

@@ -47,6 +47,24 @@ import io.github.aniketsinghwork.drakdu.core.UnitCategory
 import io.github.aniketsinghwork.drakdu.core.WatermarkOptions
 import io.github.aniketsinghwork.drakdu.platform.PlatformBridge
 import io.github.aniketsinghwork.drakdu.platform.SaveResult
+import io.github.aniketsinghwork.drakdu.resources.Res
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_bleed_heading
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_bleed_line1
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_bleed_line2
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_bleed_line3
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_burns_heading
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_burns_line1
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_burns_line2
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_checklist_empty
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_checklist_heading
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_sos_heading
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_sos_line1
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_sos_line2
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_subtitle
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_title
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_water_heading
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_water_line1
+import io.github.aniketsinghwork.drakdu.resources.emergency_card_water_line2
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,6 +72,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 enum class DrakduScreen {
     HOME,
@@ -69,10 +88,6 @@ enum class DrakduScreen {
     QR_TOOL,
     FILE_TOOLS,
     PHOTO_COMPRESS,
-    MERGE,
-    SPLIT,
-    COMPRESS,
-    SECURITY,
     SETTINGS,
 }
 
@@ -279,6 +294,8 @@ class DrakduViewModel(
                     mergeFiles = incoming,
                     singleFile = incoming.first(),
                     singleInspect = null,
+                    pdfThumbnails = emptyMap(),
+                    redactions = emptyList(),
                     notice = UiMessage.IncomingShared(incoming.size),
                     error = null,
                 )
@@ -293,6 +310,8 @@ class DrakduViewModel(
                     singleFile = file,
                     mergeFiles = listOf(file),
                     singleInspect = null,
+                    pdfThumbnails = emptyMap(),
+                    redactions = emptyList(),
                     notice = UiMessage.IncomingShared(1),
                     error = null,
                 )
@@ -631,49 +650,51 @@ class DrakduViewModel(
 
     fun exportEmergencyCardPdf() {
         scope.launch {
-            val checklistLines = _state.value.checklist.map { item ->
-                val box = if (item.checked) "[x]" else "[ ]"
-                "$box ${item.label}"
-            }
-            val refSections = listOf(
-                EmergencyCardSection(
-                    heading = "Morse SOS & Signals",
-                    lines = listOf(
-                        "SOS: ... --- ... (3 short, 3 long, 3 short)",
-                        "Universal distress: 3 whistle blasts, 3 fires, or 3 flashes",
-                    ),
-                ),
-                EmergencyCardSection(
-                    heading = "Safe Water",
-                    lines = listOf(
-                        "Rolling boil: 1 full minute (3 minutes above 2,000 m)",
-                        "Unscented bleach: 2 drops per liter (wait 30 min; double if cloudy)",
-                    ),
-                ),
-                EmergencyCardSection(
-                    heading = "Severe Bleeding",
-                    lines = listOf(
-                        "Apply firm direct pressure with clean cloth for 10+ minutes",
-                        "Do not remove soaked dressings; add more layers on top",
-                        "Tourniquet 5 cm above wound on limbs only if life-threatening",
-                    ),
-                ),
-                EmergencyCardSection(
-                    heading = "Burns & Heat Illness",
-                    lines = listOf(
-                        "Cool burns with clean running water for 10-20 minutes (no ice)",
-                        "Heat stroke: move to shade, cool neck/armpits/groin, sip water if alert",
-                    ),
-                ),
-            )
-            val card = EmergencyCardContent(
-                title = "Drakdu Emergency Reference Card",
-                subtitle = "Offline printable quick reference - generated locally on device",
-                checklistHeading = "Readiness Checklist",
-                checklistLines = checklistLines.ifEmpty { listOf("No checklist items saved yet.") },
-                referenceSections = refSections,
-            )
             try {
+                val checklistLines = _state.value.checklist.map { item ->
+                    val box = if (item.checked) "[x]" else "[ ]"
+                    "$box ${item.label}"
+                }
+                val refSections = listOf(
+                    EmergencyCardSection(
+                        heading = getString(Res.string.emergency_card_sos_heading),
+                        lines = listOf(
+                            getString(Res.string.emergency_card_sos_line1),
+                            getString(Res.string.emergency_card_sos_line2),
+                        ),
+                    ),
+                    EmergencyCardSection(
+                        heading = getString(Res.string.emergency_card_water_heading),
+                        lines = listOf(
+                            getString(Res.string.emergency_card_water_line1),
+                            getString(Res.string.emergency_card_water_line2),
+                        ),
+                    ),
+                    EmergencyCardSection(
+                        heading = getString(Res.string.emergency_card_bleed_heading),
+                        lines = listOf(
+                            getString(Res.string.emergency_card_bleed_line1),
+                            getString(Res.string.emergency_card_bleed_line2),
+                            getString(Res.string.emergency_card_bleed_line3),
+                        ),
+                    ),
+                    EmergencyCardSection(
+                        heading = getString(Res.string.emergency_card_burns_heading),
+                        lines = listOf(
+                            getString(Res.string.emergency_card_burns_line1),
+                            getString(Res.string.emergency_card_burns_line2),
+                        ),
+                    ),
+                )
+                val card = EmergencyCardContent(
+                    title = getString(Res.string.emergency_card_title),
+                    subtitle = getString(Res.string.emergency_card_subtitle),
+                    checklistHeading = getString(Res.string.emergency_card_checklist_heading),
+                    checklistLines = checklistLines.ifEmpty {
+                        listOf(getString(Res.string.emergency_card_checklist_empty))
+                    },
+                    referenceSections = refSections,
+                )
                 val result = jobQueue.runHeavyJob(
                     toolId = TOOL_EMERGENCY_CARD,
                     inputSizesBytes = listOf(64 * 1024L),
@@ -738,6 +759,8 @@ class DrakduViewModel(
             it.copy(
                 singleFile = nextFile,
                 singleInspect = null,
+                pdfThumbnails = emptyMap(),
+                redactions = emptyList(),
                 mergeFiles = listOf(nextFile),
                 activeResult = null,
                 savedDestination = null,
@@ -1166,6 +1189,8 @@ class DrakduViewModel(
                     singleFile = picked,
                     mergeFiles = nextMerge,
                     singleInspect = null,
+                    pdfThumbnails = emptyMap(),
+                    redactions = emptyList(),
                     freeStorageBytes = bridge.freeStorageBytes(),
                     error = null,
                 )
@@ -1405,6 +1430,9 @@ class DrakduViewModel(
     fun setPageNumSkipFirst(skip: Boolean) { _state.update { it.copy(pageNumSkipFirst = skip) } }
 
     fun addRedactionRect(rect: RedactionRect) {
+        if (rect.pageIndex < 0) return
+        val maxPages = _state.value.singleInspect?.pageCount
+        if (maxPages != null && maxPages > 0 && rect.pageIndex >= maxPages) return
         if (rect.rightFraction <= rect.leftFraction || rect.bottomFraction <= rect.topFraction) return
         _state.update { it.copy(redactions = it.redactions + rect) }
     }

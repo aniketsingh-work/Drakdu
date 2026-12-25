@@ -28,21 +28,17 @@ import io.github.aniketsinghwork.drakdu.platform.PlatformBridge
 import io.github.aniketsinghwork.drakdu.ui.screens.AddModulesSheet
 import io.github.aniketsinghwork.drakdu.ui.screens.CalculatorScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.CategoryDrawerOverlay
-import io.github.aniketsinghwork.drakdu.ui.screens.CompressScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.ConverterScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.FileToolsScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.HomeScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.KnowledgeListScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.LocalAiScreen
-import io.github.aniketsinghwork.drakdu.ui.screens.MergeScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.NetworkScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.NotesScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.PdfStudioScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.PhotoCompressScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.QrToolScreen
-import io.github.aniketsinghwork.drakdu.ui.screens.SecurityScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.SettingsScreen
-import io.github.aniketsinghwork.drakdu.ui.screens.SplitScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.TextToolsScreen
 import io.github.aniketsinghwork.drakdu.ui.screens.WikipediaReaderScreen
 import io.github.aniketsinghwork.drakdu.ui.state.DrakduScreen
@@ -251,56 +247,6 @@ fun DrakduApp(bridge: PlatformBridge) {
                         onSetCustomHeight = viewModel::setPhotoCustomHeightText,
                         onSetTargetKb = viewModel::setPhotoTargetKbText,
                         onRunCompress = viewModel::runPhotoCompress,
-                        onCancel = viewModel::cancelCurrentJob,
-                        onSave = viewModel::saveActiveResult,
-                        onDiscard = viewModel::discardActiveResult,
-                    )
-                    DrakduScreen.MERGE -> MergeScreen(
-                        state = state,
-                        jobState = jobState,
-                        onBack = viewModel::navigateBack,
-                        onAddFiles = viewModel::addMergeFiles,
-                        onMoveFile = viewModel::moveMergeFile,
-                        onRemoveFile = viewModel::removeMergeFile,
-                        onRunMerge = viewModel::runMerge,
-                        onCancel = viewModel::cancelCurrentJob,
-                        onSave = viewModel::saveActiveResult,
-                        onDiscard = viewModel::discardActiveResult,
-                    )
-                    DrakduScreen.SPLIT -> SplitScreen(
-                        state = state,
-                        jobState = jobState,
-                        onBack = viewModel::navigateBack,
-                        onPickFile = viewModel::pickSingleFile,
-                        onSetMode = viewModel::setSplitMode,
-                        onSetRangeText = viewModel::setSplitRangeText,
-                        onRunSplit = viewModel::runSplit,
-                        onCancel = viewModel::cancelCurrentJob,
-                        onSave = viewModel::saveActiveResult,
-                        onDiscard = viewModel::discardActiveResult,
-                    )
-                    DrakduScreen.COMPRESS -> CompressScreen(
-                        state = state,
-                        jobState = jobState,
-                        onBack = viewModel::navigateBack,
-                        onPickFile = viewModel::pickSingleFile,
-                        onSetMode = viewModel::setCompressMode,
-                        onSetSharpPreset = viewModel::setSharpPreset,
-                        onSetUseTargetKb = viewModel::setUseTargetKb,
-                        onSetTargetKbText = viewModel::setTargetKbText,
-                        onRunCompress = viewModel::runCompress,
-                        onCancel = viewModel::cancelCurrentJob,
-                        onSave = viewModel::saveActiveResult,
-                        onDiscard = viewModel::discardActiveResult,
-                    )
-                    DrakduScreen.SECURITY -> SecurityScreen(
-                        state = state,
-                        jobState = jobState,
-                        onBack = viewModel::navigateBack,
-                        onPickFile = viewModel::pickSingleFile,
-                        onSetMode = viewModel::setSecurityMode,
-                        onRunUnlock = viewModel::runUnlock,
-                        onRunLock = viewModel::runLock,
                         onCancel = viewModel::cancelCurrentJob,
                         onSave = viewModel::saveActiveResult,
                         onDiscard = viewModel::discardActiveResult,

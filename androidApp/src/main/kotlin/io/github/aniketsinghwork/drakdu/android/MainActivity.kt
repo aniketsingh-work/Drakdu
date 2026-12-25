@@ -13,6 +13,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import io.github.aniketsinghwork.drakdu.platform.AndroidBackInterceptor
 import io.github.aniketsinghwork.drakdu.AndroidDeviceProbe
 import io.github.aniketsinghwork.drakdu.AndroidPackBlobStore
@@ -34,9 +36,11 @@ import io.github.aniketsinghwork.drakdu.platform.SaveResult
 import io.github.aniketsinghwork.drakdu.platform.mimeTypeForFileName
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -135,38 +139,46 @@ class MainActivity : ComponentActivity() {
     ) { uri ->
         val pendingSingle = pendingSaveSingle.also { pendingSaveSingle = null }
         val pendingBytes = pendingSaveBytes.also { pendingSaveBytes = null }
+        val appResolver = applicationContext.contentResolver
         if (pendingBytes != null) {
             val (name, bytes, cont) = pendingBytes
             if (uri == null) {
-                cont.resume(SaveResult.Cancelled)
+                if (cont.isActive) cont.resume(SaveResult.Cancelled)
                 return@registerForActivityResult
             }
-            val ok = runCatching {
-                contentResolver.openOutputStream(uri)?.use { out -> out.write(bytes) }
-                    ?: error("Output stream unavailable")
+            lifecycleScope.launch(Dispatchers.IO + NonCancellable) {
+                val ok = runCatching {
+                    appResolver.openOutputStream(uri)?.use { out -> out.write(bytes) }
+                        ?: error("Output stream unavailable")
+                }
+                if (cont.isActive) {
+                    cont.resume(
+                        if (ok.isSuccess) SaveResult.Saved(1, name)
+                        else SaveResult.Failed(ok.exceptionOrNull()?.message ?: "Write error"),
+                    )
+                }
             }
-            cont.resume(
-                if (ok.isSuccess) SaveResult.Saved(1, name)
-                else SaveResult.Failed(ok.exceptionOrNull()?.message ?: "Write error"),
-            )
             return@registerForActivityResult
         }
         val (output, cont) = pendingSingle ?: return@registerForActivityResult
         if (uri == null) {
-            cont.resume(SaveResult.Cancelled)
+            if (cont.isActive) cont.resume(SaveResult.Cancelled)
             return@registerForActivityResult
         }
-        val ok = runCatching {
-            contentResolver.openOutputStream(uri)?.use { out ->
-                File(output.stagingPath).inputStream().use { input ->
-                    input.copyTo(out, bufferSize = 32 * 1024)
-                }
-            } ?: error("Output stream unavailable")
-        }
-        if (ok.isSuccess) {
-            cont.resume(SaveResult.Saved(1, output.suggestedName))
-        } else {
-            cont.resume(SaveResult.Failed(ok.exceptionOrNull()?.message ?: "Write error"))
+        lifecycleScope.launch(Dispatchers.IO + NonCancellable) {
+            val ok = runCatching {
+                appResolver.openOutputStream(uri)?.use { out ->
+                    File(output.stagingPath).inputStream().use { input ->
+                        input.copyTo(out, bufferSize = 32 * 1024)
+                    }
+                } ?: error("Output stream unavailable")
+            }
+            if (cont.isActive) {
+                cont.resume(
+                    if (ok.isSuccess) SaveResult.Saved(1, output.suggestedName)
+                    else SaveResult.Failed(ok.exceptionOrNull()?.message ?: "Write error"),
+                )
+            }
         }
     }
 
@@ -176,30 +188,41 @@ class MainActivity : ComponentActivity() {
         val pending = pendingSaveTree.also { pendingSaveTree = null } ?: return@registerForActivityResult
         val (outputs, cont) = pending
         if (treeUri == null) {
-            cont.resume(SaveResult.Cancelled)
+            if (cont.isActive) cont.resume(SaveResult.Cancelled)
             return@registerForActivityResult
         }
-        val result = runCatching {
-            val parentDocId = DocumentsContract.getTreeDocumentId(treeUri)
-            val parentDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentDocId)
-            outputs.forEach { output ->
-                val created = DocumentsContract.createDocument(
-                    contentResolver,
-                    parentDocUri,
-                    mimeTypeForFileName(output.suggestedName),
-                    output.suggestedName,
-                ) ?: error("Could not create ${output.suggestedName}")
-                contentResolver.openOutputStream(created)?.use { out ->
-                    File(output.stagingPath).inputStream().use { input ->
-                        input.copyTo(out, bufferSize = 32 * 1024)
-                    }
-                } ?: error("Output stream unavailable")
+        val appResolver = applicationContext.contentResolver
+        lifecycleScope.launch(Dispatchers.IO + NonCancellable) {
+            val createdUris = mutableListOf<Uri>()
+            val result = runCatching {
+                val parentDocId = DocumentsContract.getTreeDocumentId(treeUri)
+                val parentDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentDocId)
+                outputs.forEach { output ->
+                    val created = DocumentsContract.createDocument(
+                        appResolver,
+                        parentDocUri,
+                        mimeTypeForFileName(output.suggestedName),
+                        output.suggestedName,
+                    ) ?: error("Could not create ${output.suggestedName}")
+                    createdUris.add(created)
+                    appResolver.openOutputStream(created)?.use { out ->
+                        File(output.stagingPath).inputStream().use { input ->
+                            input.copyTo(out, bufferSize = 32 * 1024)
+                        }
+                    } ?: error("Output stream unavailable")
+                }
             }
-        }
-        if (result.isSuccess) {
-            cont.resume(SaveResult.Saved(outputs.size, treeUri.lastPathSegment ?: "folder"))
-        } else {
-            cont.resume(SaveResult.Failed(result.exceptionOrNull()?.message ?: "Write error"))
+            if (result.isFailure) {
+                createdUris.forEach { created ->
+                    runCatching { DocumentsContract.deleteDocument(appResolver, created) }
+                }
+            }
+            if (cont.isActive) {
+                cont.resume(
+                    if (result.isSuccess) SaveResult.Saved(outputs.size, treeUri.lastPathSegment ?: "folder")
+                    else SaveResult.Failed(result.exceptionOrNull()?.message ?: "Write error"),
+                )
+            }
         }
     }
 
@@ -265,7 +288,7 @@ class MainActivity : ComponentActivity() {
                 withContext(Dispatchers.IO) {
                     if (file.sizeBytes > maxBytes.toLong()) return@withContext null
                     runCatching {
-                        val uri = Uri.parse(file.uriOrPath)
+                        val uri = file.uriOrPath.toUri()
                         contentResolver.openInputStream(uri)?.use { stream ->
                             val buf = java.io.ByteArrayOutputStream()
                             val chunk = ByteArray(8192)
@@ -308,7 +331,7 @@ class MainActivity : ComponentActivity() {
                 withContext(Dispatchers.IO) {
                     if (file.sizeBytes > maxBytes.toLong()) return@withContext null
                     runCatching {
-                        val uri = Uri.parse(file.uriOrPath)
+                        val uri = file.uriOrPath.toUri()
                         val stream = if (uri.scheme == "file" && uri.path != null) {
                             File(uri.path!!).inputStream()
                         } else {
@@ -333,7 +356,7 @@ class MainActivity : ComponentActivity() {
             override suspend fun openExternalFile(file: PickedFile, mimeType: String): Boolean =
                 withContext(Dispatchers.Main) {
                     runCatching {
-                        val uri = Uri.parse(file.uriOrPath)
+                        val uri = file.uriOrPath.toUri()
                         if (uri.scheme != "content") return@runCatching false
                         val viewIntent = Intent(Intent.ACTION_VIEW).apply {
                             setDataAndType(uri, mimeType)
@@ -369,16 +392,24 @@ class MainActivity : ComponentActivity() {
 
             override suspend fun saveBytesFile(suggestedName: String, mimeType: String, bytes: ByteArray): SaveResult =
                 withContext(Dispatchers.Main) {
+                    if (pendingSaveBytes != null || pendingSaveSingle != null || pendingSaveTree != null) {
+                        return@withContext SaveResult.Failed("Save already in progress")
+                    }
                     suspendCancellableCoroutine<SaveResult> { cont ->
                         pendingSaveBytes = Triple(suggestedName, bytes, cont)
                         createDocumentLauncher.launch(SaveDocRequest(suggestedName, mimeType))
-                        cont.invokeOnCancellation { pendingSaveBytes = null }
+                        cont.invokeOnCancellation {
+                            if (pendingSaveBytes?.third === cont) pendingSaveBytes = null
+                        }
                     }
                 }
 
             override suspend fun saveOutputs(outputs: List<PdfOutputFile>): SaveResult =
                 withContext(Dispatchers.Main) {
                     if (outputs.isEmpty()) return@withContext SaveResult.Cancelled
+                    if (pendingSaveBytes != null || pendingSaveSingle != null || pendingSaveTree != null) {
+                        return@withContext SaveResult.Failed("Save already in progress")
+                    }
                     suspendCancellableCoroutine<SaveResult> { cont ->
                         if (outputs.size == 1) {
                             val single = outputs.first()
@@ -386,11 +417,15 @@ class MainActivity : ComponentActivity() {
                             createDocumentLauncher.launch(
                                 SaveDocRequest(single.suggestedName, mimeTypeForFileName(single.suggestedName)),
                             )
-                            cont.invokeOnCancellation { pendingSaveSingle = null }
+                            cont.invokeOnCancellation {
+                                if (pendingSaveSingle?.second === cont) pendingSaveSingle = null
+                            }
                         } else {
                             pendingSaveTree = outputs to cont
                             openTreeLauncher.launch(null)
-                            cont.invokeOnCancellation { pendingSaveTree = null }
+                            cont.invokeOnCancellation {
+                                if (pendingSaveTree?.second === cont) pendingSaveTree = null
+                            }
                         }
                     }
                 }

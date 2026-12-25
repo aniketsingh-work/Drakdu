@@ -9,7 +9,7 @@
 [![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin_Multiplatform-2.4.21-1F6671?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/multiplatform/)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.12.2-285678?style=flat-square)](https://www.jetbrains.com/compose-multiplatform/)
 [![Internet Permission](https://img.shields.io/badge/Android_INTERNET_Perm-None-23664E?style=flat-square)](androidApp/src/main/AndroidManifest.xml)
-[![Tests](https://img.shields.io/badge/Tests-53_Desktop_%7C_39_Android_Host-1A5A64?style=flat-square)](verification-reports/2026-12-19_23-41_report.md)
+[![Tests](https://img.shields.io/badge/Tests-58_Desktop_%7C_39_Android_Host-1A5A64?style=flat-square)](verification-reports/PROJECT_MAP.md)
 
 **Private, calm, everyday offline utilities that run 100% on your device.**  
 No uploads · No accounts · No Google Play Services · No ML Kit · No ads · No telemetry
@@ -51,7 +51,7 @@ Drakdu ships **brick by brick** with **zero new external dependencies** across i
 
 ### PDF Studio (13 offline tools)
 - **Organize & convert:** **Merge**, **Split** (ranges / extract / every page), **Per-page Organizer** (2-column thumbnail grid with reorder, per-page `90°` rotate, delete, restore all), **Rotate**, **Images → PDF** (`Fit A4` / `Original`), and best-effort **`.docx → PDF`** (ZIP-bomb & XXE-hardened).
-- **Optimize & edit:** **Compress** (*Keep Text Sharp* or *Smaller Scanned Copy / Target KB*), **Watermark** (diagonal text stamp with page ranges), **Page Numbers** (header/footer formats, skip cover page), and **True Redaction** (flattens redacted pages to opaque bitmaps so removed text cannot be copied or recovered).
+- **Optimize & edit:** **Compress** (*Keep Text Sharp* or *Smaller Scanned Copy / Target KB*), **Watermark** (diagonal text stamp with page ranges), **Page Numbers** (header/footer formats, skip cover page), and **True Redaction** (interactive click-drag box preview + percentage fields; flattens redacted pages to opaque bitmaps so removed text cannot be copied or recovered).
 - **Security & extraction:** **Unlock / Lock (AES-256)** with `PasswordChars` wiping, **Extract Text**, and **PDF → Images**.
 
 ### Photo & Everyday Utilities
@@ -75,7 +75,7 @@ When optional heavy packs arrive, they will be **user-triggered HTTPS `GET`-only
 | Brick | Scope | Permissive Engines | Status |
 |---|---|---|---|
 | **#1** | PDF Merge, Split, Compress (2 modes + Target KB), Rotate, Unlock/Lock (AES-256), Extract Text, PDF → Images | Apache PDFBox `3.0.8` · PdfBox-Android `2.0.27.0` | **Shipped & tested** |
-| **#1.5** | Per-page Organizer, Watermark, Page Numbers, True Redaction (flattened bitmap) | Same | **Shipped & tested** *(drag-box redaction UI, annotations & App Lock planned)* |
+| **#1.5** | Per-page Organizer, Watermark, Page Numbers, True Redaction (flattened bitmap + drag-box preview) | Same | **Core shipped & tested** *(annotations & App Lock planned)* |
 | **#2** | Images → PDF & best-effort `.docx → PDF` (ZIP-bomb & XXE guarded) | Built-in `ImageIO`/`Bitmap` · JDK `ZipInputStream`/XML | **Shipped & tested** |
 | **#4** | Photo Compress & Resize (exact KB mode + EXIF/GPS strip) | OS-native `ImageIO` / `Bitmap` | **Shipped & tested** |
 | **Suite** | App Library drawer, Knowledge Reader, Notes/Checklist `.md`, Emergency Card PDF, 8-cat Units, Calc, QR vCard/PNG, CSPRNG Text Tools, SHA-256/Diff, Global Search (`Ctrl+K`) | Pure Kotlin zero-dep | **Shipped & tested** |
@@ -93,11 +93,11 @@ When optional heavy packs arrive, they will be **user-triggered HTTPS `GET`-only
 
 | Platform | Engine | Verified Status |
 |---|---|---|
-| **Desktop (JVM)** | Apache PDFBox `3.0.8` · `ImageIO` · native `FileDialog` · drag & drop · `Ctrl+K` search | **53 / 53 tests pass** · `composeApp-desktop.jar` (**1.88 MB**) |
-| **Android** (`minSdk 26`) | PdfBox-Android `2.0.27.0` · `PdfRenderer` · `Bitmap` · SAF dynamic MIME · `ACTION_VIEW` / `SEND` | **39 / 39 host tests pass** · Debug APK (**21.23 MB**, zero `INTERNET` perm) · `lintDebug` **0 errors** (9 pre-existing warnings) |
-| **iOS** (`15.0+`) | `PDFKit` contract + `NSURLIsExcludedFromBackupKey` + `arc4random_buf` CSPRNG | **Not verified on Windows** — needs macOS / Xcode CI to compile & finish `IosPdfEngine` |
+| **Desktop (JVM)** | Apache PDFBox `3.0.8` · `ImageIO` (subsampled bounded reads) · native `FileDialog` · drag & drop · `Ctrl+K` search | **58 / 58 tests pass** · `composeApp-desktop.jar` (**1.81 MB**) |
+| **Android** (`minSdk 26`) | PdfBox-Android `2.0.27.0` · `PdfRenderer` · `Bitmap` · async SAF (`Dispatchers.IO`, dynamic MIME) · `ACTION_VIEW` / `SEND` | **39 / 39 host tests pass** · Debug APK (**21.26 MB**, zero `INTERNET` perm) · `lintDebug` **0 errors** (6 pre-existing warnings) |
+| **iOS** (`15.0+`) | `PDFKit` contract + `NSURLIsExcludedFromBackupKey` + `arc4random_buf` CSPRNG | **Not verified on Windows** — CI includes `macos-latest` compile check; needs Xcode wrapper & `IosPdfEngine` |
 
-<sub>See latest verification evidence in [verification-reports/PROJECT_MAP.md](verification-reports/PROJECT_MAP.md) and [verification-reports/2026-12-19_23-41_report.md](verification-reports/2026-12-19_23-41_report.md).</sub>
+<sub>See latest module & verification map in [verification-reports/PROJECT_MAP.md](verification-reports/PROJECT_MAP.md) and historical audit [verification-reports/2026-12-19_23-41_report.md](verification-reports/2026-12-19_23-41_report.md).</sub>
 
 ---
 

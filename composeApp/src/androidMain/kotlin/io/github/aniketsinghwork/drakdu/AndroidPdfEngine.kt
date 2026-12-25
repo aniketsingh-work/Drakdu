@@ -1109,7 +1109,7 @@ class AndroidPdfEngine(
                     y = pageHeight - margin
                 }
                 cs.beginText()
-                cs.setNonStrokingColor(r, g, b)
+                cs.setNonStrokingColor(r / 255f, g / 255f, b / 255f)
                 cs.setFont(font, size)
                 cs.newLineAtOffset(margin + indent, y)
                 cs.showText(text)
@@ -1117,17 +1117,17 @@ class AndroidPdfEngine(
                 y -= size + spaceAfter
             }
 
-            cs.setNonStrokingColor(26, 90, 100)
+            cs.setNonStrokingColor(26 / 255f, 90 / 255f, 100 / 255f)
             cs.addRect(margin, y - 48f, contentWidth, 56f)
             cs.fill()
             cs.beginText()
-            cs.setNonStrokingColor(245, 252, 252)
+            cs.setNonStrokingColor(245 / 255f, 252 / 255f, 252 / 255f)
             cs.setFont(bold, 18f)
             cs.newLineAtOffset(margin + 16f, y - 18f)
             cs.showText(safeAscii(content.title))
             cs.endText()
             cs.beginText()
-            cs.setNonStrokingColor(214, 237, 242)
+            cs.setNonStrokingColor(214 / 255f, 237 / 255f, 242 / 255f)
             cs.setFont(regular, 10f)
             cs.newLineAtOffset(margin + 16f, y - 36f)
             cs.showText(safeAscii(content.subtitle))
@@ -1143,7 +1143,7 @@ class AndroidPdfEngine(
             y -= 10f
 
             content.referenceSections.forEach { section ->
-                cs.setStrokingColor(212, 224, 229)
+                cs.setStrokingColor(212 / 255f, 224 / 255f, 229 / 255f)
                 cs.setLineWidth(0.75f)
                 cs.moveTo(margin, y + 4f)
                 cs.lineTo(pageWidth - margin, y + 4f)
@@ -1345,13 +1345,17 @@ class AndroidPdfEngine(
                 srcDoc.save(renderFile)
             }
             val total = srcDoc.numberOfPages
+            val inRangeByPage = validByPage.filterKeys { it in 0 until total }
+            if (inRangeByPage.isEmpty()) {
+                throw DrakduException.InvalidPageRange("No redaction boxes match pages 1-$total")
+            }
             val blackPaint = Paint().apply { color = Color.BLACK; style = Paint.Style.FILL }
             ParcelFileDescriptor.open(renderFile, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
                 PdfRenderer(pfd).use { renderer ->
                     PDDocument(memorySetting(workDir)).use { outDoc ->
                         for (i in 0 until total) {
                             currentCoroutineContext().ensureActive()
-                            val rects = validByPage[i]
+                            val rects = inRangeByPage[i]
                             if (rects.isNullOrEmpty()) {
                                 outDoc.importPage(srcDoc.getPage(i))
                             } else {

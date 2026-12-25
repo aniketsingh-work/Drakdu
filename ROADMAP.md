@@ -6,23 +6,26 @@ Shipping philosophy: **Brick by brick.** Polish UX, fix bugs, and tighten edge-c
 
 | Brick | Scope | Primary Engines (Permissive Only) | Packs | Status |
 |---|---|---|---|---|
-| **Brick #1** | PDF Merge, Split, Compress (*Keep Text Sharp* & *Smaller Scanned Copy / Target KB*), Local Unlock / Lock (AES-256), Calm UI Kit, Pre-flight + Scratch Wipe + Auto-Tier + Zero-Trace History | `Apache PDFBox 3.0.8` (Desktop), `PdfBox-Android 2.0.27.0` (Android), `PDFKit` contract (`iosMain`) | None (zero `INTERNET` perm) | **In progress (scaffold)** |
-| **Brick #1.5** | PDF polish pass, redaction (true content-stream removal, not black overlay boxes), basic annotations, optional OS-native App Lock (`androidx.biometric` / `LocalAuthentication`), golden PDF regression suite expansion | Same PDF engines + AndroidX Biometric (Apache-2.0) | None | Planned |
-| **Brick #2** | Format conversions: Image → PDF (lossless/compressed layouts), best-effort `.docx` → PDF (*honest UI copy: "Best-effort offline layout"*) | Streaming OOXML zip/XML parser + PDFBox / PDFKit | None | Planned |
-| **Brick #3** | Offline OCR + **Offline Pack Manager v1** (`GET`-only HTTPS, SHA-256 + Ed25519 manifest, `Range` resume, SD card option, `isExcludedFromBackup`, manual `.pack` import, Android `:worker` process isolation) | `Tesseract` (Apache-2.0) / optional `ONNX Runtime` (MIT) | Per-language optional packs | Planned |
-| **Brick #4** | Photo Compression & Resizing (exact KB target mode for forms & IDs, EXIF stripping option) | OS-native `Bitmap` / `ImageIO` / JVM image pipeline | None | Planned |
+| **Brick #1** | PDF Merge, Split, Compress (*Keep Text Sharp* & *Smaller Scanned Copy / Target KB*), Rotate, Local Unlock / Lock (AES-256), Extract Text, PDF → Images, Calm UI Kit, Pre-flight + Scratch Wipe + Auto-Tier + Zero-Trace History | `Apache PDFBox 3.0.8` (Desktop), `PdfBox-Android 2.0.27.0` (Android), `PDFKit` contract (`iosMain`) | None (zero `INTERNET` perm) | **Shipped & tested** *(Android & Desktop; iOS pending macOS)* |
+| **Brick #1.5** | Per-page Organizer, Watermark, Page Numbers, True Redaction (flattened bitmap + drag-box preview); basic annotations & optional OS-native App Lock (`androidx.biometric` / `LocalAuthentication`) | Same PDF engines + AndroidX Biometric (Apache-2.0) | None | **Core shipped & tested** *(annotations & App Lock planned)* |
+| **Brick #2** | Format conversions: Images → PDF (`Fit A4` / `Original`), best-effort `.docx` → PDF (ZIP-bomb & XXE guarded, *honest UI copy*) | OS image pipelines + JDK `ZipInputStream`/XML + PDFBox | None | **Shipped & tested** *(Android & Desktop)* |
+| **Brick #4** | Photo Compression & Resizing (exact KB target mode for forms & IDs, EXIF/GPS metadata stripped automatically) | OS-native `Bitmap` / `ImageIO` | None | **Shipped & tested** *(Android & Desktop)* |
+| **Suite** | App Library drawer, Knowledge Reader, Notes & Checklist (`.md`/`.txt` I/O), Emergency Card PDF, 8-cat Unit Converter, Calculator, QR (Text/Wi-Fi/vCard 3.0 + PNG export), CSPRNG Text Tools, SHA-256 & Diff, Global Search (`Ctrl+K`) | Pure Kotlin zero-dep | None | **Shipped & tested** |
+| **Brick #3** | Offline OCR + **Offline Pack Manager v2** (`GET`-only HTTPS, SHA-256 + Ed25519 manifest, `Range` resume, SD card option, `isExcludedFromBackup`, manual `.pack` import, Android `:worker` process isolation) | `Tesseract` (Apache-2.0) / permissive Ed25519 lib / optional `ONNX Runtime` (MIT) | Per-language optional packs | **Foundation ready** *(file-backed blob store + mandatory SHA-256 + `PackManifestV2` shipped)* |
+| **LAN** | Local Wi-Fi / hotspot File Drop via QR + 1-time PIN | Local socket server + `QrEncoder` | None | Planned *(needs explicit Android `INTERNET` permission decision)* |
 | **Brick #5** | Background Removal & Basic Cleanup | Apple Vision (`@available(iOS 17, *)`) + quantized `ONNX Runtime` (MIT) | Optional segmentation pack (checkpoint license audited first!) | Planned |
 | **Brick #6** | Audio/Video Trim & Convert (lossless stream-copy first) | `androidx.media3` (Apache-2.0, no cast/ima), `AVFoundation`, optional separate Desktop FFmpeg binary (LGPL + license notice) | Optional Desktop FFmpeg external binary | Planned |
-| **Brick #7** | On-Device Speech-to-Text | Quantized `whisper.cpp` (MIT) | Optional quantized model packs | Planned |
+| **Brick #7** | On-Device Speech-to-Text & RAM-gated local LLM | Quantized `whisper.cpp` (MIT) | Optional quantized model packs | Planned *(after `:worker` + `.pack` v2 + Lite RAM gating)* |
 
-## Brick #1 Exit Checklist (Before Brick #1.5 / #2)
+## Release & QA Checklist (Current Phase)
 
-- [ ] Desktop & Android builds succeed cleanly with zero warnings about unused/Play Services deps.
-- [ ] All `commonTest` and `desktopTest` suites pass (including real PDF round-trips).
-- [ ] Golden test PDFs verified: text+photo, alpha PNG (`/SMask`), scanned multipage, rotated pages, password-protected (AES-256).
-- [ ] Manual check on a low-RAM / mid-range Android phone: `ACTION_VIEW`/`ACTION_SEND` intake, large PDF pre-flight denial, mid-job cancel + scratch cleanup, Dark & Light modes, large font scale, reduced motion.
-- [ ] iOS `PDFKit` implementation completed on macOS / GitHub Actions macOS runner.
-- [ ] Desktop installers (`.msi` / `.dmg` / `.AppImage`) and GitHub Actions CI configured once Brick #1 is green locally.
+- [x] Desktop & Android builds succeed with zero Play Services / AGPL / `INTERNET` deps.
+- [x] Automated `commonTest` + `desktopTest` + `testAndroidHostTest` suites pass (incl. merge, split, compress, lock/unlock, rotate, extract text, export images, organizer, images→PDF, watermark, page numbers, true redaction, `.docx`→PDF, Emergency Card, Photo Compress).
+- [x] GitHub Actions CI runs Desktop tests, Android host tests, Android debug APK, `lintDebug`, merged manifest `INTERNET` check, and macOS `iosMain` compilation.
+- [ ] Manual check on a low-RAM / mid-range Android phone: `ACTION_VIEW`/`ACTION_SEND` intake, rotation, large PDF pre-flight denial, mid-job cancel + scratch cleanup, Dark & Light modes, large font scale, reduced motion.
+- [ ] Golden PDF edge-case corpus expansion: alpha PNG (`/SMask`), CMYK, scanned multipage, complex `.docx` tables/styles.
+- [ ] iOS Xcode wrapper (`iosApp/`), `IosPdfEngine` (`PDFKit`), and `IosPhotoEngine` implementation on macOS.
+- [ ] Fresh Desktop screenshots (App Library Home Light/Dark, PDF Studio redaction canvas, Photo Compress) + Desktop installers (`.msi` / `.dmg` / `.deb`).
 
 ## Licensing Watchlist
 

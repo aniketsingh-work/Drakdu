@@ -64,6 +64,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.util.zip.ZipInputStream
+import javax.imageio.ImageIO
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.math.max
@@ -718,6 +719,54 @@ class DesktopPdfEngine : PdfEngine {
         }
     }
 
+    private fun decodeImageBounded(src: File, maxInitialEdgePx: Int, displayName: String): BufferedImage {
+        try {
+            ImageIO.createImageInputStream(src).use { stream ->
+                if (stream == null) {
+                    throw DrakduException.CorruptOrUnsupportedPdf("Unsupported image: $displayName")
+                }
+                val readers = ImageIO.getImageReaders(stream)
+                if (!readers.hasNext()) {
+                    throw DrakduException.CorruptOrUnsupportedPdf("Unsupported image: $displayName")
+                }
+                val reader = readers.next()
+                try {
+                    reader.input = stream
+                    val w = reader.getWidth(0)
+                    val h = reader.getHeight(0)
+                    if (w <= 0 || h <= 0) {
+                        throw DrakduException.CorruptOrUnsupportedPdf("Invalid image dimensions: $displayName")
+                    }
+                    if (w.toLong() * h.toLong() > MAX_INPUT_PIXELS) {
+                        throw DrakduException.CorruptOrUnsupportedPdf("Image dimensions exceed safe memory cap")
+                    }
+                    val param = reader.defaultReadParam
+                    val maxEdge = max(w, h)
+                    if (maxEdge > maxInitialEdgePx) {
+                        val sub = ((maxEdge + maxInitialEdgePx - 1) / maxInitialEdgePx).coerceAtLeast(1)
+                        param.setSourceSubsampling(sub, sub, 0, 0)
+                    }
+                    return reader.read(0, param)
+                        ?: throw DrakduException.CorruptOrUnsupportedPdf("Unsupported image: $displayName")
+                } finally {
+                    reader.dispose()
+                }
+            }
+        } catch (ex: DrakduException) {
+            throw ex
+        } catch (ex: IOException) {
+            throw DrakduException.CorruptOrUnsupportedPdf("Corrupted or unreadable image: $displayName", ex)
+        } catch (ex: IllegalArgumentException) {
+            throw DrakduException.CorruptOrUnsupportedPdf("Unsupported image: $displayName", ex)
+        } catch (ex: IndexOutOfBoundsException) {
+            throw DrakduException.CorruptOrUnsupportedPdf("Corrupted image: $displayName", ex)
+        }
+    }
+
+    private companion object {
+        const val MAX_INPUT_PIXELS = 80_000_000L
+    }
+
     private fun downscaleIfNeeded(image: BufferedImage, maxDimensionPx: Int): BufferedImage {
         val w = image.width
         val h = image.height
@@ -887,8 +936,7 @@ class DesktopPdfEngine : PdfEngine {
                 currentCoroutineContext().ensureActive()
                 val src = sourceFile(picked)
                 inputTotal += src.length()
-                val decoded = javax.imageio.ImageIO.read(src)
-                    ?: throw DrakduException.CorruptOrUnsupportedPdf("Unsupported image: ${picked.displayName}")
+                val decoded = decodeImageBounded(src, tier.maxSharpImageDimensionPx * 2, picked.displayName)
                 val scaled = downscaleIfNeeded(decoded, tier.maxSharpImageDimensionPx)
                 val rgb = ensureRgb(scaled)
                 val imgObj = JPEGFactory.createFromImage(doc, rgb, 0.88f)
@@ -1295,10 +1343,14 @@ class DesktopPdfEngine : PdfEngine {
         loadDocument(src, workDir, password).use { srcDoc ->
             val renderer = PDFRenderer(srcDoc)
             val total = srcDoc.numberOfPages
+            val inRangeByPage = validByPage.filterKeys { it in 0 until total }
+            if (inRangeByPage.isEmpty()) {
+                throw DrakduException.InvalidPageRange("No redaction boxes match pages 1-$total")
+            }
             PDDocument(tempCacheFn(workDir)).use { outDoc ->
                 for (i in 0 until total) {
                     currentCoroutineContext().ensureActive()
-                    val rects = validByPage[i]
+                    val rects = inRangeByPage[i]
                     if (rects.isNullOrEmpty()) {
                         outDoc.importPage(srcDoc.getPage(i))
                     } else {
@@ -1323,7 +1375,7 @@ class DesktopPdfEngine : PdfEngine {
                             g.dispose()
                         }
                         val srcPage = srcDoc.getPage(i)
-                        val box = srcPage.mediaBox
+                        val box = srcPage.cropBox ?: srcPage.mediaBox
                         val rot = srcPage.rotation % 180 != 0
                         val outBox = if (rot) PDRectangle(box.height, box.width) else PDRectangle(box.width, box.height)
                         val newPage = PDPage(outBox)

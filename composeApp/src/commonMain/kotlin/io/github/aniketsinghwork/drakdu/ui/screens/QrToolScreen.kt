@@ -55,6 +55,7 @@ import io.github.aniketsinghwork.drakdu.resources.qr_wifi_ssid
 import io.github.aniketsinghwork.drakdu.ui.components.CalloutTone
 import io.github.aniketsinghwork.drakdu.ui.components.CalmCallout
 import io.github.aniketsinghwork.drakdu.ui.components.CalmIcons
+import io.github.aniketsinghwork.drakdu.ui.components.CalmPasswordField
 import io.github.aniketsinghwork.drakdu.ui.components.CalmPrimaryButton
 import io.github.aniketsinghwork.drakdu.ui.components.CalmTextField
 import io.github.aniketsinghwork.drakdu.ui.components.IosCircleIconButton
@@ -167,7 +168,7 @@ fun QrToolScreen(
                             onValueChange = { wifiSsid = it },
                             label = stringResource(Res.string.qr_wifi_ssid),
                         )
-                        CalmTextField(
+                        CalmPasswordField(
                             value = wifiPassword,
                             onValueChange = { wifiPassword = it },
                             label = stringResource(Res.string.qr_wifi_password),
