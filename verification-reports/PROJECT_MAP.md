@@ -38,7 +38,7 @@
 - `:androidApp:assembleDebug`: **21.62 MB** (`22,665,207` bytes), **0** `android.permission.INTERNET` matches in merged manifest
 - `:androidApp:lintDebug`: **0 errors, 6 pre-existing warnings** (`OldTargetApi`, 3× transitive Bouncy Castle `1.72` `TrustAllX509TrustManager`, `ObsoleteSdkInt`, `MonochromeLauncherIcon`)
 - Kotlin deprecation warnings: **0** (all 5 `AndroidPdfEngine` color deprecations resolved)
-- `iosMain` compilation: **PASS on GitHub Actions `macos-latest`** (`#51726278827`, `compileKotlinIosSimulatorArm64` succeeded)
+- `iosMain` compilation: **PASS on GitHub Actions `macos-latest`** (`#51730210317`, `compileKotlinIosSimulatorArm64` succeeded incl. `PackManifestV2Validator.kt`)
 
 ## 4. Real Gradle Tasks
 - **CI / Routine:** `:composeApp:desktopTest`, `:composeApp:testAndroidHostTest`, `:androidApp:assembleDebug`, `:androidApp:lintDebug`
@@ -86,4 +86,4 @@
 - [ ] Photo Compress & Resize (JPEG/PNG, presets, exact KB target, EXIF/GPS strip)
 - [ ] Pack Manager v2 foundation (mandatory SHA-256, disk blob store)
 - [ ] Manual low-RAM Android phone QA (rotation, Dark mode, large font scale, `ACTION_VIEW`/`SEND`, cancel + scratch cleanup)
-- [ ] Fresh Desktop visual captures (`Home` Light/Dark, `PdfStudioScreen` redaction canvas, `PhotoCompressScreen`)
+- [ ] Additional visual captures (`Home` Dark mode, `PdfStudioScreen` redaction canvas, `PhotoCompressScreen`); `assets/screenshots/desktop-home-app-library.png` & `assets/brand/social-preview.png` updated.

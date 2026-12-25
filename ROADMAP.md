@@ -11,8 +11,8 @@ Shipping philosophy: **Brick by brick.** Polish UX, fix bugs, and tighten edge-c
 | **Brick #2** | Format conversions: Images → PDF (`Fit A4` / `Original`), best-effort `.docx` → PDF (ZIP-bomb & XXE guarded, *honest UI copy*) | OS image pipelines + JDK `ZipInputStream`/XML + PDFBox | None | **Shipped & tested** *(Android & Desktop)* |
 | **Brick #4** | Photo Compression & Resizing (exact KB target mode for forms & IDs, EXIF/GPS metadata stripped automatically) | OS-native `Bitmap` / `ImageIO` | None | **Shipped & tested** *(Android & Desktop)* |
 | **Suite** | App Library drawer, Knowledge Reader, Notes & Checklist (`.md`/`.txt` I/O), Emergency Card PDF, 8-cat Unit Converter, Calculator, QR (Text/Wi-Fi/vCard 3.0 + PNG export), CSPRNG Text Tools, SHA-256 & Diff, Global Search (`Ctrl+K`) | Pure Kotlin zero-dep | None | **Shipped & tested** |
-| **Brick #3** | Offline OCR + **Offline Pack Manager v2** (`GET`-only HTTPS, SHA-256 + Ed25519 manifest, `Range` resume, SD card option, `isExcludedFromBackup`, manual `.pack` import, Android `:worker` process isolation) | `Tesseract` (Apache-2.0) / permissive Ed25519 lib / optional `ONNX Runtime` (MIT) | Per-language optional packs | **Foundation ready** *(file-backed blob store + mandatory SHA-256 + `PackManifestV2` shipped)* |
-| **LAN** | Local Wi-Fi / hotspot File Drop via QR + 1-time PIN | Local socket server + `QrEncoder` | None | Planned *(needs explicit Android `INTERNET` permission decision)* |
+| **Brick #3** | Offline OCR + **Offline Pack Manager v2** (`GET`-only HTTPS, SHA-256 + Ed25519 manifest, `Range` resume, SD card option, `isExcludedFromBackup`, manual `.pack` import, Android `:worker` process isolation) | `Tesseract` (Apache-2.0) / **Decision `B3`** (JDK Ed25519, updated Bouncy Castle, iOS `CryptoKit`) / optional `ONNX Runtime` (MIT) | Per-language optional packs | **Foundation ready** *(file-backed blob store + mandatory SHA-256 + `PackManifestV2Validator` shipped)* |
+| **LAN** | Local Wi-Fi / hotspot File Drop via QR + 1-time PIN | Local socket server + `QrEncoder` | None | **Decision approved (`A1 + Browser QR Mixture`)** *(Desktop ↔ Phone Browser first; optional `A2` flavor later — Android stays zero-`INTERNET`)* |
 | **Brick #5** | Background Removal & Basic Cleanup | Apple Vision (`@available(iOS 17, *)`) + quantized `ONNX Runtime` (MIT) | Optional segmentation pack (checkpoint license audited first!) | Planned |
 | **Brick #6** | Audio/Video Trim & Convert (lossless stream-copy first) | `androidx.media3` (Apache-2.0, no cast/ima), `AVFoundation`, optional separate Desktop FFmpeg binary (LGPL + license notice) | Optional Desktop FFmpeg external binary | Planned |
 | **Brick #7** | On-Device Speech-to-Text & RAM-gated local LLM | Quantized `whisper.cpp` (MIT) | Optional quantized model packs | Planned *(after `:worker` + `.pack` v2 + Lite RAM gating)* |
@@ -25,7 +25,8 @@ Shipping philosophy: **Brick by brick.** Polish UX, fix bugs, and tighten edge-c
 - [ ] Manual check on a low-RAM / mid-range Android phone: `ACTION_VIEW`/`ACTION_SEND` intake, rotation, large PDF pre-flight denial, mid-job cancel + scratch cleanup, Dark & Light modes, large font scale, reduced motion.
 - [ ] Golden PDF edge-case corpus expansion: alpha PNG (`/SMask`), CMYK, scanned multipage, complex `.docx` tables/styles.
 - [ ] iOS Xcode wrapper (`iosApp/`), `IosPdfEngine` (`PDFKit`), and `IosPhotoEngine` implementation on macOS.
-- [ ] Fresh Desktop screenshots (App Library Home Light/Dark, PDF Studio redaction canvas, Photo Compress) + Desktop installers (`.msi` / `.dmg` / `.deb`).
+- [x] Desktop App Library screenshot & `social-preview.png` refreshed (`assets/screenshots/desktop-home-app-library.png`, `assets/brand/social-preview.png`).
+- [ ] Additional captures (Dark mode, PDF Studio redaction canvas, Photo Compress) + Desktop installers (`.msi` / `.dmg` / `.deb`).
 
 ## Licensing Watchlist
 

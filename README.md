@@ -23,8 +23,8 @@ No uploads · No accounts · No Google Play Services · No ML Kit · No ads · N
 ## Preview
 
 <div align="center">
-  <img src="assets/screenshots/desktop-home-dark.png" alt="Drakdu Desktop Home screen — Calm Sanctuary Dark Mode" width="880" />
-  <p><sub>Earlier Calm Sanctuary v2 Home capture (Dark Mode). Current builds feature the categorized App Library (Knowledge, Local AI, Files, Network, Utilities, Survival), floating dock, and global <code>Ctrl+K</code> search — fresh screenshot refresh pending.</sub></p>
+  <img src="assets/screenshots/desktop-home-app-library.png" alt="Drakdu Desktop Home screen — App Library UI" width="840" />
+  <p><sub>Live Desktop App Library capture — categorized folders (Knowledge, Local AI, Files, Network, Utilities, Survival), global <code>Ctrl+K</code> / <code>Cmd+K</code> search, and floating dock (Library · AI · Network).</sub></p>
 </div>
 
 ---
@@ -51,20 +51,20 @@ Drakdu ships **brick by brick** with **zero new external dependencies** across i
 
 ### PDF Studio (13 offline tools)
 - **Organize & convert:** **Merge**, **Split** (ranges / extract / every page), **Per-page Organizer** (2-column thumbnail grid with reorder, per-page `90°` rotate, delete, restore all), **Rotate**, **Images → PDF** (`Fit A4` / `Original`), and best-effort **`.docx → PDF`** (ZIP-bomb & XXE-hardened).
-- **Optimize & edit:** **Compress** (*Keep Text Sharp* or *Smaller Scanned Copy / Target KB*), **Watermark** (diagonal text stamp with page ranges), **Page Numbers** (header/footer formats, skip cover page), and **True Redaction** (interactive click-drag box preview + percentage fields; flattens redacted pages to opaque bitmaps so removed text cannot be copied or recovered).
-- **Security & extraction:** **Unlock / Lock (AES-256)** with `PasswordChars` wiping, **Extract Text**, and **PDF → Images**.
+- **Optimize & edit:** **Compress** (*Keep Text Sharp* or *Smaller Scanned Copy / Target KB*), **Watermark** (diagonal text stamp with page ranges), **Page Numbers** (header/footer formats, skip cover page), and **True Redaction** (interactive click-drag box preview + percentage fields; clears stale boxes on file switch, clamps pages, rejects out-of-range-only redactions, and flattens redacted pages to opaque bitmaps so removed text cannot be copied or recovered).
+- **Security & extraction:** **Unlock / Lock (AES-256)** with `PasswordChars` wiping, **Extract Text**, and **PDF → Images** (plus bounded `ImageReader` subsampling in Desktop `imagesToPdf` to guard against oversized images).
 
 ### Photo & Everyday Utilities
 - **Photo Compress & Resize:** JPEG/PNG, presets (`Original`, `Max 1600`, `Passport 413×531`, `ID 300×300`, `Custom W×H`), **exact KB target** binary search, and automatic **EXIF / GPS / camera metadata stripping**.
-- **QR Tool:** Text/URL, Wi-Fi, and **vCard 3.0 Contact** (CR/LF & delimiter hardened) with zero-dependency pure-Kotlin **PNG export**.
-- **Notes & Emergency Checklist:** save/delete notes and checklists, local **`.md` / `.txt` export & import** (with plain-text fallback), and printable **Emergency Card PDF export**.
+- **QR Tool:** Text/URL, Wi-Fi (masked password toggle via `CalmPasswordField`), and **vCard 3.0 Contact** (CR/LF & delimiter hardened) with zero-dependency pure-Kotlin **PNG export**.
+- **Notes & Emergency Checklist:** save/delete notes and checklists, local **`.md` / `.txt` export & import** (with plain-text fallback), and localized printable **Emergency Card PDF export** (`strings.xml`-backed).
 - **Unit Converter (8 categories):** Length, Weight, Temperature, Volume, Speed, **Data Size** (B–TB & KiB–GiB), **Time**, and **Area**, with 1-tap swap.
 - **More offline tools:** **Calculator**, **Text Tools** (Case, Base64, URL, JSON, CSPRNG password generator), **File Tools** (SHA-256 hash & line diff), **Global Home Search (`Ctrl+K` / `Cmd+K` on Desktop)**.
 
 ### Knowledge Library, Packs & Privacy Architecture
 - **App Library UI:** Calm Sanctuary design, offline-bundled **Plus Jakarta Sans** (`SIL-OFL-1.1`), Follow System / Light / Dark modes, `>= 48dp` touch targets on updated controls, RTL-safe layouts, reduced-motion respect, and 100% `composeResources` strings.
-- **Knowledge Reader & Local Pack Manager:** built-in offline survival/reference articles + bookmarks + local `.pack`/`.json` import with **mandatory SHA-256**, file-backed storage (`FilePackBlobStore` / Android `noBackupFilesDir`), and `PackManifestV2` / `PackSignatureVerifier` hook ready for Ed25519 signing.
-- **Zero-trace by default:** recent history is **OFF** by default (opt-in stores *filename + tool + timestamp only*, capped at 20). Android disables backups (`allowBackup="false"` + `data_extraction_rules.xml`, `dependenciesInfo` stripped); iOS marks scratch dirs `isExcludedFromBackup = true`.
+- **Knowledge Reader & Local Pack Manager:** built-in offline survival/reference articles + bookmarks + local `.pack`/`.json` import with **mandatory SHA-256**, file-backed storage (`FilePackBlobStore` / Android `noBackupFilesDir`), and hardened **`PackManifestV2Validator`** (domain-separated `drakdu.pack.manifest.v2`, UTF-8 byte-length canonical payload, BiDi/control-char/Windows-reserved-name/path-traversal hygiene, swap-attack `expectedPackId` pinning, and adjustable RAM/storage compatibility policies).
+- **Zero-trace & reliability:** recent history is **OFF** by default (opt-in stores *filename + tool + timestamp only*, capped at 20). Android uses async SAF saves (`Dispatchers.IO` + `NonCancellable` + partial multi-file rollback), disables backups (`allowBackup="false"` + `data_extraction_rules.xml`, `dependenciesInfo` stripped), and keeps **0 Kotlin compiler warnings**; iOS marks scratch dirs `isExcludedFromBackup = true`.
 
 ---
 
@@ -79,8 +79,8 @@ When optional heavy packs arrive, they will be **user-triggered HTTPS `GET`-only
 | **#2** | Images → PDF & best-effort `.docx → PDF` (ZIP-bomb & XXE guarded) | Built-in `ImageIO`/`Bitmap` · JDK `ZipInputStream`/XML | **Shipped & tested** |
 | **#4** | Photo Compress & Resize (exact KB mode + EXIF/GPS strip) | OS-native `ImageIO` / `Bitmap` | **Shipped & tested** |
 | **Suite** | App Library drawer, Knowledge Reader, Notes/Checklist `.md`, Emergency Card PDF, 8-cat Units, Calc, QR vCard/PNG, CSPRNG Text Tools, SHA-256/Diff, Global Search (`Ctrl+K`) | Pure Kotlin zero-dep | **Shipped & tested** |
-| **#3** | Offline OCR + Signed `.pack` v2 (`Ed25519`) + Android `:worker` isolation | Tesseract (`Apache-2.0`) · permissive Ed25519 lib | **Foundation ready** *(file-backed storage + mandatory SHA-256 + `PackManifestV2` shipped)* |
-| **LAN** | Local Wi-Fi / hotspot File Drop via QR + 1-time PIN | Local socket server + `QrEncoder` | **Planned** *(needs explicit Android `INTERNET` permission decision)* |
+| **#3** | Offline OCR + Signed `.pack` v2 (`Ed25519`) + Android `:worker` isolation | Tesseract (`Apache-2.0`) · **Decision `B3`** (JDK Ed25519 / updated Bouncy Castle / iOS `CryptoKit`) | **Foundation ready** *(file-backed storage, mandatory SHA-256, `PackManifestV2Validator` shipped)* |
+| **LAN** | Local Wi-Fi / hotspot File Drop via QR + 1-time PIN | Local socket server + `QrEncoder` | **Decision approved (`A1 + Browser QR Mixture`)** *(Desktop ↔ Phone Browser first; optional `A2` flavor later — Android stays zero-`INTERNET`)* |
 | **#5** | Background Removal & Basic Cleanup | Apple Vision (`iOS 17+`) / quantized ONNX (`MIT`*) | Planned |
 | **#6** | Audio / Video Trim & Convert (stream-copy first) | Media3 (`Apache-2.0`) · AVFoundation · optional external Desktop FFmpeg | Planned |
 | **#7** | On-Device Speech-to-Text & gated local LLM | Quantized `whisper.cpp` (`MIT`) | Planned *(after `:worker` + `.pack` v2 + Lite RAM gating)* |
@@ -95,7 +95,7 @@ When optional heavy packs arrive, they will be **user-triggered HTTPS `GET`-only
 |---|---|---|
 | **Desktop (JVM)** | Apache PDFBox `3.0.8` · `ImageIO` (subsampled bounded reads) · native `FileDialog` · drag & drop · `Ctrl+K` search | **63 / 63 tests pass** · `composeApp-desktop.jar` (**1.85 MB**) |
 | **Android** (`minSdk 26`) | PdfBox-Android `2.0.27.0` · `PdfRenderer` · `Bitmap` · async SAF (`Dispatchers.IO`, dynamic MIME) · `ACTION_VIEW` / `SEND` | **44 / 44 host tests pass** · Debug APK (**21.62 MB**, zero `INTERNET` perm) · `lintDebug` **0 errors** (6 pre-existing warnings) |
-| **iOS** (`15.0+`) | `PDFKit` contract + `NSURLIsExcludedFromBackupKey` + `arc4random_buf` CSPRNG | **CI compile verified** (`compileKotlinIosSimulatorArm64` passed on `macos-latest` `#51726278827`); Xcode wrapper & `IosPdfEngine` pending |
+| **iOS** (`15.0+`) | `PDFKit` contract + `NSURLIsExcludedFromBackupKey` + `arc4random_buf` CSPRNG | **CI compile verified** (`compileKotlinIosSimulatorArm64` passed on `macos-latest` `#51730210317`); Xcode wrapper & `IosPdfEngine` pending |
 
 <sub>See latest module & verification map in [verification-reports/PROJECT_MAP.md](verification-reports/PROJECT_MAP.md) and historical audit [verification-reports/2026-12-19_23-41_report.md](verification-reports/2026-12-19_23-41_report.md).</sub>
 
@@ -141,9 +141,9 @@ Star the repo to follow along, or jump in where help matters most right now:
 
 - **Test on a low-RAM Android phone** (and emulator rotation / Dark mode) and open a [Bug report](.github/ISSUE_TEMPLATE/bug_report.yml)
 - **Contribute anonymized edge-case PDFs & `.docx` files** (scans, `/SMask` alpha, CMYK, rotated pages, tables)
-- **Help finish `IosPdfEngine.kt`** and verify `SecureRandom.ios.kt` on macOS / Xcode
+- **Help finish `IosPdfEngine.kt`** & `iosApp/` Xcode wrapper (`iosMain` + `SecureRandom.ios.kt` already compile on macOS CI)
 - **Add translations** under `composeApp/src/commonMain/composeResources/`
-- **Refresh screenshots** (`desktop-home-dark.png` + Photo Compress / PDF Studio captures)
+- **Capture extra screenshots** (Dark mode, PDF Studio redaction canvas, and Photo Compress)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) to get started.
 
