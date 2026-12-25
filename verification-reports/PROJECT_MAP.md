@@ -23,8 +23,8 @@
 ## 2. Modules & Source Sets
 | Module | Source Set / Directory | Role |
 |---|---|---|
-| `:composeApp` | `commonMain` | Shared core logic, models (`PdfModels`, `PhotoModels`), `PackManager` v2 foundation, `secureRandomBytes` expect, ViewModel, theme, components, 14 active screens (legacy `MergeScreen`/`SplitScreen`/`CompressScreen`/`SecurityScreen` removed), `strings.xml`, bundled font |
-| `:composeApp` | `commonTest` | Pure KMP unit tests (13 test files, 39 tests) |
+| `:composeApp` | `commonMain` | Shared core logic, models (`PdfModels`, `PhotoModels`), `PackManager` + `PackManifestV2Validator` (additive Phase 2 foundation), `secureRandomBytes` expect, ViewModel, theme, components, 14 active screens, `strings.xml`, bundled font |
+| `:composeApp` | `commonTest` | Pure KMP unit tests (14 test files, 44 tests incl. `PackManifestV2ValidatorTest`) |
 | `:composeApp` | `androidMain` | `AndroidPdfEngine` (PdfBox-Android 2.0.27.0 + `PdfRenderer`, 0 deprecation warnings), `AndroidPhotoEngine`, `AndroidPackBlobStore` (`noBackupFilesDir`), `SecureRandom.android.kt`, `AndroidPlatform`, `PlatformUi.android.kt` |
 | `:composeApp` | `desktopMain` | `DesktopPdfEngine` (PDFBox 3.0.8, bounded `ImageReader` subsampling in `imagesToPdf`), `DesktopPhotoEngine` (`ImageIO`), `DesktopPlatformBridge` (`FileDialog` / drag-drop / `pickDocxFile`), `DesktopPlatform` (`FilePackBlobStore`, `JavaPrefsKeyValueStore`, `FileScratchStorage`, `DesktopDeviceProbe`), `SecureRandom.desktop.kt`, `Main.kt` (`Ctrl+K` / `Cmd+K`), `PlatformUi.desktop.kt` |
 | `:composeApp` | `desktopTest` | `DesktopPdfEngineTest` (16 tests) + `DesktopPhotoEngineTest` (3 tests) |
@@ -32,13 +32,13 @@
 | `:androidApp` | `src/main` | `AndroidManifest.xml`, `data_extraction_rules.xml`, `DrakduApplication.kt`, `MainActivity.kt` (async SAF writes on `lifecycleScope` + `Dispatchers.IO`, dynamic MIME `CreateDocumentWithMimeContract`, `.toUri()`, intents), launcher icons/themes |
 
 ## 3. Latest Local Verification Results
-- `:composeApp:desktopTest`: **58 / 58 passed** (0 failures, 0 errors, 0 skipped)
-- `:composeApp:testAndroidHostTest`: **39 / 39 passed** (0 failures, 0 errors, 0 skipped)
-- `:composeApp:desktopJar`: **1.81 MB** (`1,902,200` bytes)
-- `:androidApp:assembleDebug`: **21.26 MB** (`22,290,354` bytes), **0** `android.permission.INTERNET` matches in merged manifest
+- `:composeApp:desktopTest`: **63 / 63 passed** (0 failures, 0 errors, 0 skipped)
+- `:composeApp:testAndroidHostTest`: **44 / 44 passed** (0 failures, 0 errors, 0 skipped)
+- `:composeApp:desktopJar`: **1.85 MB** (`1,944,918` bytes)
+- `:androidApp:assembleDebug`: **21.62 MB** (`22,665,207` bytes), **0** `android.permission.INTERNET` matches in merged manifest
 - `:androidApp:lintDebug`: **0 errors, 6 pre-existing warnings** (`OldTargetApi`, 3× transitive Bouncy Castle `1.72` `TrustAllX509TrustManager`, `ObsoleteSdkInt`, `MonochromeLauncherIcon`)
 - Kotlin deprecation warnings: **0** (all 5 `AndroidPdfEngine` color deprecations resolved)
-- `iosMain` compilation: **Not verified on Windows** (added `macos-latest` CI job in `.github/workflows/ci.yml`)
+- `iosMain` compilation: **PASS on GitHub Actions `macos-latest`** (`#51726278827`, `compileKotlinIosSimulatorArm64` succeeded)
 
 ## 4. Real Gradle Tasks
 - **CI / Routine:** `:composeApp:desktopTest`, `:composeApp:testAndroidHostTest`, `:androidApp:assembleDebug`, `:androidApp:lintDebug`
@@ -60,7 +60,7 @@
 | PDF Studio — True Redaction (interactive drag-box preview + numeric fields) | `PdfStudioScreen.kt`, `PdfModels.kt` (`RedactionRect`), `DesktopPdfEngine.kt`, `AndroidPdfEngine.kt` | `DesktopPdfEngineTest.redactPagesFlattensAndRemovesUnderlyingText`, `redactPagesRejectsOutOfRangePages` |
 | PDF Studio — Best-effort `.docx → PDF` | `PdfStudioScreen.kt`, `DesktopPdfEngine.kt`, `AndroidPdfEngine.kt` | `DesktopPdfEngineTest.convertDocxToPdfReadsHeadingsBulletsAndTable`, `convertDocxToPdfRejectsInvalidArchive` |
 | Photo Compress & Resize (exact KB + EXIF strip) | `PhotoCompressScreen.kt`, `PhotoModels.kt`, `DesktopPhotoEngine.kt`, `AndroidPhotoEngine.kt` | `DesktopPhotoEngineTest` (3 tests: exact KB target, Passport 413×531, corrupt image) |
-| Knowledge Library & Wikipedia Reader + Add Modules / Local Pack Manager (v1 + v2 file-backed foundation) | `KnowledgeListScreen.kt`, `WikipediaReaderScreen.kt`, `AddModulesSheet.kt`, `KnowledgeLibrary.kt`, `ModuleCatalog.kt`, `PackManager.kt`, `FilePackBlobStore`, `AndroidPackBlobStore` | `KnowledgeLibraryTest`, `ModuleCatalogTest`, `PackManagerTest` (3 tests incl. mandatory SHA-256 & blob store) |
+| Knowledge Library & Wikipedia Reader + Add Modules / Local Pack Manager (v1 + v2 file-backed foundation + `PackManifestV2Validator`) | `KnowledgeListScreen.kt`, `WikipediaReaderScreen.kt`, `AddModulesSheet.kt`, `KnowledgeLibrary.kt`, `ModuleCatalog.kt`, `PackManager.kt`, `PackManifestV2Validator.kt`, `FilePackBlobStore`, `AndroidPackBlobStore` | `KnowledgeLibraryTest`, `ModuleCatalogTest`, `PackManagerTest` (3 tests), `PackManifestV2ValidatorTest` (5 tests) |
 | Notes & Emergency Readiness Checklist + `.md`/`.txt` Export/Import | `NotesScreen.kt`, `Utilities.kt` (`NotesMarkdownCodec`) | `UtilitiesTest`, `QuickWinsCoreTest.notesMarkdownRoundTripAndPlainTextFallback` |
 | Emergency Card PDF Export (localized via `strings.xml`) | `NotesScreen.kt`, `CategoryDrawerOverlay.kt`, `DrakduViewModel.kt`, `DesktopPdfEngine.kt`, `AndroidPdfEngine.kt` | `DesktopPdfEngineTest.createEmergencyCardPdfProducesReadableDocument` |
 | Unit Converter (8 categories incl. Data, Time, Area) | `ConverterScreen.kt`, `Utilities.kt` | `UtilitiesTest`, `QuickWinsCoreTest.unitConverterSupportsDataTimeAndArea` |

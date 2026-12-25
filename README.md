@@ -9,7 +9,7 @@
 [![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin_Multiplatform-2.4.21-1F6671?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/multiplatform/)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.12.2-285678?style=flat-square)](https://www.jetbrains.com/compose-multiplatform/)
 [![Internet Permission](https://img.shields.io/badge/Android_INTERNET_Perm-None-23664E?style=flat-square)](androidApp/src/main/AndroidManifest.xml)
-[![Tests](https://img.shields.io/badge/Tests-58_Desktop_%7C_39_Android_Host-1A5A64?style=flat-square)](verification-reports/PROJECT_MAP.md)
+[![Tests](https://img.shields.io/badge/Tests-63_Desktop_%7C_44_Android_Host-1A5A64?style=flat-square)](verification-reports/PROJECT_MAP.md)
 
 **Private, calm, everyday offline utilities that run 100% on your device.**  
 No uploads · No accounts · No Google Play Services · No ML Kit · No ads · No telemetry
@@ -93,9 +93,9 @@ When optional heavy packs arrive, they will be **user-triggered HTTPS `GET`-only
 
 | Platform | Engine | Verified Status |
 |---|---|---|
-| **Desktop (JVM)** | Apache PDFBox `3.0.8` · `ImageIO` (subsampled bounded reads) · native `FileDialog` · drag & drop · `Ctrl+K` search | **58 / 58 tests pass** · `composeApp-desktop.jar` (**1.81 MB**) |
-| **Android** (`minSdk 26`) | PdfBox-Android `2.0.27.0` · `PdfRenderer` · `Bitmap` · async SAF (`Dispatchers.IO`, dynamic MIME) · `ACTION_VIEW` / `SEND` | **39 / 39 host tests pass** · Debug APK (**21.26 MB**, zero `INTERNET` perm) · `lintDebug` **0 errors** (6 pre-existing warnings) |
-| **iOS** (`15.0+`) | `PDFKit` contract + `NSURLIsExcludedFromBackupKey` + `arc4random_buf` CSPRNG | **Not verified on Windows** — CI includes `macos-latest` compile check; needs Xcode wrapper & `IosPdfEngine` |
+| **Desktop (JVM)** | Apache PDFBox `3.0.8` · `ImageIO` (subsampled bounded reads) · native `FileDialog` · drag & drop · `Ctrl+K` search | **63 / 63 tests pass** · `composeApp-desktop.jar` (**1.85 MB**) |
+| **Android** (`minSdk 26`) | PdfBox-Android `2.0.27.0` · `PdfRenderer` · `Bitmap` · async SAF (`Dispatchers.IO`, dynamic MIME) · `ACTION_VIEW` / `SEND` | **44 / 44 host tests pass** · Debug APK (**21.62 MB**, zero `INTERNET` perm) · `lintDebug` **0 errors** (6 pre-existing warnings) |
+| **iOS** (`15.0+`) | `PDFKit` contract + `NSURLIsExcludedFromBackupKey` + `arc4random_buf` CSPRNG | **CI compile verified** (`compileKotlinIosSimulatorArm64` passed on `macos-latest` `#51726278827`); Xcode wrapper & `IosPdfEngine` pending |
 
 <sub>See latest module & verification map in [verification-reports/PROJECT_MAP.md](verification-reports/PROJECT_MAP.md) and historical audit [verification-reports/2026-12-19_23-41_report.md](verification-reports/2026-12-19_23-41_report.md).</sub>
 
@@ -128,6 +128,7 @@ When optional heavy packs arrive, they will be **user-triggered HTTPS `GET`-only
 - [ARCHITECTURE.md](ARCHITECTURE.md) — module layout, storage & low-RAM rules, `.pack` spec, `:worker` isolation plan
 - [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) — Calm Sanctuary v2 tokens, typography, adaptive layout, and accessibility rules
 - [ROADMAP.md](ROADMAP.md) — brick-by-brick milestones, exit checklists, and licensing watchlist
+- [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) — Phase 2 decisions (LAN `INTERNET`, Ed25519 signing, native ML/OCR licensing) & additive improvements
 - [verification-reports/PROJECT_MAP.md](verification-reports/PROJECT_MAP.md) — live module/source-set map, real Gradle tasks, coverage matrix, and regression checklist
 - [AGENTS.md](AGENTS.md) & [.agents/skills/calm-compose-ui/SKILL.md](.agents/skills/calm-compose-ui/SKILL.md) — engineering & UI guardrails
 - [SECURITY.md](SECURITY.md) — privacy guarantees & vulnerability reporting
