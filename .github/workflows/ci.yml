@@ -36,21 +36,49 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" || true
           fi
 
-      - name: Run Desktop tests & build Android debug APK
-        run: ./gradlew :composeApp:desktopTest :androidApp:assembleDebug --no-daemon
+      - name: Run Desktop & Android host tests, build APK, and run lint
+        run: ./gradlew :composeApp:desktopTest :composeApp:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug --no-daemon
 
       - name: Check AndroidManifest has zero INTERNET permission
         run: |
           MF=$(find androidApp/build/intermediates/merged_manifest -name AndroidManifest.xml | head -n 1)
-          if [ -n "$MF" ] && grep -q 'android.permission.INTERNET' "$MF"; then
-            echo "ERROR: Unexpected INTERNET permission found in Brick #1!"
+          if [ -z "$MF" ]; then
+            echo "ERROR: Merged AndroidManifest.xml not found!"
             exit 1
           fi
-          echo "OK: Zero INTERNET permission in merged manifest."
+          if grep -q 'android.permission.INTERNET' "$MF"; then
+            echo "ERROR: Unexpected INTERNET permission found in Bricks #1-#2!"
+            exit 1
+          fi
+          echo "OK: Zero INTERNET permission in merged manifest ($MF)."
 
-      - name: Upload Desktop test report on failure
+      - name: Upload test & lint reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: desktop-test-reports
-          path: composeApp/build/reports/tests/desktopTest/
+          name: ci-reports
+          path: |
+            composeApp/build/reports/tests/desktopTest/
+            composeApp/build/reports/tests/testAndroidHostTest/
+            androidApp/build/reports/lint-results-debug.html
+
+  ios-compile:
+    name: iOS KMP compilation check
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile iosMain Kotlin & cinterop (Simulator arm64)
+        run: ./gradlew :composeApp:compileKotlinIosSimulatorArm64 --no-daemon

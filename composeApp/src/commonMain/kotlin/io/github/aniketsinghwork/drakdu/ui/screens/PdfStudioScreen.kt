@@ -12,9 +12,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -49,12 +51,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -168,8 +177,10 @@ import io.github.aniketsinghwork.drakdu.resources.pdf_redact_bottom_label
 import io.github.aniketsinghwork.drakdu.resources.pdf_redact_box_item
 import io.github.aniketsinghwork.drakdu.resources.pdf_redact_clear
 import io.github.aniketsinghwork.drakdu.resources.pdf_redact_cta
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_drag_hint
 import io.github.aniketsinghwork.drakdu.resources.pdf_redact_left_label
 import io.github.aniketsinghwork.drakdu.resources.pdf_redact_page_label
+import io.github.aniketsinghwork.drakdu.resources.pdf_redact_preview_unavailable
 import io.github.aniketsinghwork.drakdu.resources.pdf_redact_right_label
 import io.github.aniketsinghwork.drakdu.resources.pdf_redact_top_label
 import io.github.aniketsinghwork.drakdu.resources.pdf_redact_warning
@@ -1055,6 +1066,117 @@ fun PdfStudioScreen(
 
                                     PdfStudioTab.REDACT -> {
                                         CalmCallout(stringResource(Res.string.pdf_redact_warning), CalloutTone.WARNING)
+                                        val maxPage = (state.singleInspect?.pageCount ?: 1).coerceAtLeast(1)
+                                        val selectedPageIdx = ((redPage.toIntOrNull() ?: 1) - 1).coerceIn(0, maxPage - 1)
+                                        val previewBytes = state.pdfThumbnails[selectedPageIdx]
+                                        val previewBmp = remember(previewBytes) { previewBytes?.let { decodeImageBytes(it) } }
+                                        if (state.singleFile != null) {
+                                            Text(
+                                                text = stringResource(Res.string.pdf_redact_drag_hint),
+                                                style = DrakduTheme.typography.caption,
+                                                color = colors.textSecondary,
+                                            )
+                                            if (previewBmp != null) {
+                                                var canvasSize by remember(selectedPageIdx) { mutableStateOf(IntSize.Zero) }
+                                                var dragStart by remember(selectedPageIdx) { mutableStateOf<Offset?>(null) }
+                                                var dragEnd by remember(selectedPageIdx) { mutableStateOf<Offset?>(null) }
+                                                val pageRatio = (previewBmp.width.toFloat() / previewBmp.height.coerceAtLeast(1).toFloat())
+                                                    .coerceIn(0.35f, 2.6f)
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .aspectRatio(pageRatio)
+                                                        .clip(RoundedCornerShape(14.dp))
+                                                        .background(Color.White)
+                                                        .onSizeChanged { canvasSize = it }
+                                                        .pointerHoverIcon(PointerIcon.Crosshair)
+                                                        .pointerInput(selectedPageIdx) {
+                                                            detectDragGestures(
+                                                                onDragStart = { pos ->
+                                                                    dragStart = pos
+                                                                    dragEnd = pos
+                                                                },
+                                                                onDrag = { change, _ ->
+                                                                    change.consume()
+                                                                    dragEnd = change.position
+                                                                },
+                                                                onDragEnd = {
+                                                                    val s = dragStart
+                                                                    val e = dragEnd
+                                                                    dragStart = null
+                                                                    dragEnd = null
+                                                                    if (s != null && e != null && canvasSize.width > 0 && canvasSize.height > 0) {
+                                                                        val w = canvasSize.width.toFloat()
+                                                                        val h = canvasSize.height.toFloat()
+                                                                        val l = (minOf(s.x, e.x) / w).coerceIn(0f, 0.99f)
+                                                                        val r = (maxOf(s.x, e.x) / w).coerceIn(0.01f, 1f)
+                                                                        val t = (minOf(s.y, e.y) / h).coerceIn(0f, 0.99f)
+                                                                        val b = (maxOf(s.y, e.y) / h).coerceIn(0.01f, 1f)
+                                                                        if (r - l >= 0.02f && b - t >= 0.02f) {
+                                                                            redLeft = (l * 100).roundToInt().coerceIn(0, 99).toString()
+                                                                            redTop = (t * 100).roundToInt().coerceIn(0, 99).toString()
+                                                                            redRight = (r * 100).roundToInt().coerceIn(1, 100).toString()
+                                                                            redBottom = (b * 100).roundToInt().coerceIn(1, 100).toString()
+                                                                            onAddRedactionRect(RedactionRect(selectedPageIdx, l, t, r, b))
+                                                                        }
+                                                                    }
+                                                                },
+                                                                onDragCancel = {
+                                                                    dragStart = null
+                                                                    dragEnd = null
+                                                                },
+                                                            )
+                                                        },
+                                                ) {
+                                                    Image(
+                                                        bitmap = previewBmp,
+                                                        contentDescription = stringResource(Res.string.pdf_page_label, selectedPageIdx + 1),
+                                                        contentScale = ContentScale.FillBounds,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                    )
+                                                    Canvas(modifier = Modifier.fillMaxSize()) {
+                                                        state.redactions
+                                                            .filter { it.pageIndex == selectedPageIdx }
+                                                            .forEach { rect ->
+                                                                val rx = rect.leftFraction * size.width
+                                                                val ry = rect.topFraction * size.height
+                                                                val rw = (rect.rightFraction - rect.leftFraction) * size.width
+                                                                val rh = (rect.bottomFraction - rect.topFraction) * size.height
+                                                                drawRect(
+                                                                    color = Color.Black.copy(alpha = 0.85f),
+                                                                    topLeft = Offset(rx, ry),
+                                                                    size = Size(rw.coerceAtLeast(1f), rh.coerceAtLeast(1f)),
+                                                                )
+                                                            }
+                                                        val s = dragStart
+                                                        val e = dragEnd
+                                                        if (s != null && e != null) {
+                                                            val x = minOf(s.x, e.x).coerceIn(0f, size.width)
+                                                            val y = minOf(s.y, e.y).coerceIn(0f, size.height)
+                                                            val w = (maxOf(s.x, e.x).coerceIn(0f, size.width) - x).coerceAtLeast(1f)
+                                                            val h = (maxOf(s.y, e.y).coerceIn(0f, size.height) - y).coerceAtLeast(1f)
+                                                            drawRect(
+                                                                color = colors.primary.copy(alpha = 0.35f),
+                                                                topLeft = Offset(x, y),
+                                                                size = Size(w, h),
+                                                            )
+                                                            drawRect(
+                                                                color = colors.primary,
+                                                                topLeft = Offset(x, y),
+                                                                size = Size(w, h),
+                                                                style = Stroke(width = 2.dp.toPx()),
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            } else {
+                                                Text(
+                                                    text = stringResource(Res.string.pdf_redact_preview_unavailable),
+                                                    style = DrakduTheme.typography.caption,
+                                                    color = colors.textSecondary,
+                                                )
+                                            }
+                                        }
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1077,7 +1199,8 @@ fun PdfStudioScreen(
                                             CalmSecondaryButton(
                                                 text = stringResource(Res.string.pdf_redact_add),
                                                 onClick = {
-                                                    val p = ((redPage.toIntOrNull() ?: 1) - 1).coerceAtLeast(0)
+                                                    val p = selectedPageIdx
+                                                    redPage = (p + 1).toString()
                                                     val l = (redLeft.toIntOrNull() ?: 10).coerceIn(0, 99) / 100f
                                                     val t = (redTop.toIntOrNull() ?: 20).coerceIn(0, 99) / 100f
                                                     val r = (redRight.toIntOrNull() ?: 60).coerceIn(1, 100) / 100f

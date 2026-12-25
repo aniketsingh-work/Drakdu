@@ -543,6 +543,8 @@
     <string name="pdf_numbers_skip_first">Skip cover page (page 1)</string>
     <string name="pdf_numbers_cta">Add page numbers</string>
     <string name="pdf_redact_warning">Redacted pages are flattened to opaque images so removed text cannot be copied or recovered.</string>
+    <string name="pdf_redact_drag_hint">Drag on the page preview to add a redaction box, or enter percentages below.</string>
+    <string name="pdf_redact_preview_unavailable">Preview unavailable for this page. Use the percentage fields below to add a box.</string>
     <string name="pdf_redact_page_label">Page (1-based)</string>
     <string name="pdf_redact_top_label">Top % (0–99)</string>
     <string name="pdf_redact_bottom_label">Bottom % (1–100)</string>
@@ -555,4 +557,23 @@
     <string name="pdf_docx_pick">Choose .docx file</string>
     <string name="pdf_docx_hint">Best-effort local converter for headings, paragraphs, bullets, and simple tables. Complex Word styling may differ.</string>
     <string name="pdf_docx_cta">Convert .docx to PDF</string>
+
+    <!-- Emergency Card PDF (ASCII/Latin-safe for built-in PDF Helvetica) -->
+    <string name="emergency_card_title">Drakdu Emergency Reference Card</string>
+    <string name="emergency_card_subtitle">Offline printable quick reference - generated locally on device</string>
+    <string name="emergency_card_checklist_heading">Readiness Checklist</string>
+    <string name="emergency_card_checklist_empty">No checklist items saved yet.</string>
+    <string name="emergency_card_sos_heading">Morse SOS &amp; Signals</string>
+    <string name="emergency_card_sos_line1">SOS: ... --- ... (3 short, 3 long, 3 short)</string>
+    <string name="emergency_card_sos_line2">Universal distress: 3 whistle blasts, 3 fires, or 3 flashes</string>
+    <string name="emergency_card_water_heading">Safe Water</string>
+    <string name="emergency_card_water_line1">Rolling boil: 1 full minute (3 minutes above 2,000 m)</string>
+    <string name="emergency_card_water_line2">Unscented bleach: 2 drops per liter (wait 30 min; double if cloudy)</string>
+    <string name="emergency_card_bleed_heading">Severe Bleeding</string>
+    <string name="emergency_card_bleed_line1">Apply firm direct pressure with clean cloth for 10+ minutes</string>
+    <string name="emergency_card_bleed_line2">Do not remove soaked dressings; add more layers on top</string>
+    <string name="emergency_card_bleed_line3">Tourniquet 5 cm above wound on limbs only if life-threatening</string>
+    <string name="emergency_card_burns_heading">Burns &amp; Heat Illness</string>
+    <string name="emergency_card_burns_line1">Cool burns with clean running water for 10-20 minutes (no ice)</string>
+    <string name="emergency_card_burns_line2">Heat stroke: move to shade, cool neck/armpits/groin, sip water if alert</string>
 </resources>
